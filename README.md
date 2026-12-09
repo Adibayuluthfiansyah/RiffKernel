@@ -17,6 +17,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Adibayuluthfiansyah/RiffKernel/releases/download/v0.1.0/riffkernel-demo-v0.1.0.mp4"><strong>Download the full demo with audio (MP4)</strong></a>
+</p>
+
+<p align="center">
   The preview shows factory tone selection and amp controls in Studio. The full demo also covers dry and processed guitar audio, backing-track practice in Jam, and finding and saving tones. <a href="assets/demo/ATTRIBUTION.md">Demo credits and audio licensing</a>.
 </p>
 
