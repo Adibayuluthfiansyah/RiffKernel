@@ -9,7 +9,6 @@
 /experiments/
 /assets/banner.png
 /assets/banner.svg
-/assets/banner-vector.png
 /assets/logo.png
 /.agent-local/
 .env
@@ -48,4 +47,3 @@ dhat.out.*
 Thumbs.db
 /.idea/
 /.vscode/
-BRAND.md

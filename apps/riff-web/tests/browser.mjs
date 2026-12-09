@@ -679,6 +679,40 @@ async function factoryPopup({ page, click, text, name }) {
   }
 }
 
+async function audioSafety({ page, click, text }) {
+  const emergency = page.locator("#master-emergency");
+  const armed = () => emergency.getAttribute("aria-pressed");
+  const output = (silent) => page.waitForFunction((muted) => window.riffTestMasterPeaks?.()
+    .every((peak) => muted ? peak === 0 : Number.isFinite(peak) && peak > 0), silent);
+
+  await page.waitForFunction(() => document.body.dataset.route === "studio");
+  await text("monitor-state", "muted");
+  assert.equal(await armed(), "false");
+  await setDrawer(page, true);
+  await click("start");
+  await text("status", "Engine ready");
+  await page.waitForFunction(() => window.riffTestLevels?.frames > 0 && window.riffTestLevels.output > 0);
+  await text("monitor-state", "muted");
+  await output(true);
+
+  await click("listen");
+  await text("monitor-state", "enabled");
+  await output(false);
+  await click("master-emergency");
+  await text("mix-status", "Master muted");
+  assert.equal(await armed(), "true");
+  await output(true);
+
+  await click("restore-master");
+  await text("mix-status", "Master output restored");
+  assert.equal(await armed(), "false");
+  await text("monitor-state", "muted");
+  const frames = await page.evaluate(() => window.riffTestLevels.frames);
+  await page.waitForFunction((previous) => window.riffTestLevels.frames > previous, frames);
+  await output(true);
+  assert(await page.evaluate(() => !window.riffTestTrack));
+}
+
 async function drawer({ page, click, text, name }) {
   const dialog = page.getByRole("dialog", { name: "Audio Setup" });
   const emergency = page.locator("#master-emergency");
@@ -1097,6 +1131,7 @@ async function offlineRevisit(browser) {
 const surfaces = { lab: [url, lab], studio: [studioUrl, studio], jam: [studioUrl, jam], tones: [studioUrl, tones], factory: [studioUrl, factoryPopup], drawer: [studioUrl, drawer], workspace: [studioUrl, workspace] };
 if (process.env.RIFF_COMMUNITY_URL) surfaces.community = [process.env.RIFF_COMMUNITY_URL, community];
 const selectedSurfaces = process.env.RIFF_TEST_SURFACES?.split(",") ?? Object.keys(surfaces);
+surfaces["audio-safety"] = [studioUrl, audioSafety];
 for (const surface of selectedSurfaces) assert(Object.hasOwn(surfaces, surface), "Unknown browser test surface: " + surface);
 for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ["chromium", "firefox"]) {
   try {
