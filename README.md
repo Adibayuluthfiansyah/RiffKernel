@@ -1,20 +1,24 @@
-# RiffKernel
+<h1 align="center">RiffKernel</h1>
 
 <p align="center">
   <img src="assets/banner-vector.png" alt="RiffKernel — The Core of Your Tone." width="640">
 </p>
 
-**The Core of Your Tone.**
+<p align="center"><strong>The Core of Your Tone.</strong></p>
 
-**RiffKernel v0.1.0 — Experimental Public Beta**
+<p align="center"><strong>RiffKernel v0.1.0 — Experimental Public Beta</strong></p>
 
-RiffKernel is a browser-first guitar effects workstation with local Rust/WASM processing.
+<p align="center">RiffKernel is a browser-first guitar effects workstation with local Rust/WASM processing.</p>
 
-## Product Demo
+<h2 align="center">Product Demo</h2>
 
-![RiffKernel Studio loads a factory tone and adjusts the amplifier on a modular pedalboard](assets/demo/riffkernel-preview.gif)
+<p align="center">
+  <img src="assets/demo/riffkernel-preview.gif" alt="RiffKernel Studio loads a factory tone and adjusts the amplifier on a modular pedalboard">
+</p>
 
-The preview shows factory tone selection and amp controls in Studio. The full demo also covers dry and processed guitar audio, backing-track practice in Jam, and finding and saving tones. [Demo credits and audio licensing](assets/demo/ATTRIBUTION.md).
+<p align="center">
+  The preview shows factory tone selection and amp controls in Studio. The full demo also covers dry and processed guitar audio, backing-track practice in Jam, and finding and saving tones. <a href="assets/demo/ATTRIBUTION.md">Demo credits and audio licensing</a>.
+</p>
 
 <a name="volunteer-hardware-testing"></a>
 
