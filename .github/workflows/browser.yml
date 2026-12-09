@@ -3,6 +3,9 @@ name: Browser regression
 on:
   workflow_call:
     inputs:
+      smoke:
+        type: boolean
+        default: false
       endurance:
         type: boolean
         default: false
@@ -18,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox]
+        engine: ${{ fromJSON(inputs.smoke && '["chromium"]' || '["chromium","firefox"]') }}
     defaults:
       run:
         working-directory: apps/riff-web
@@ -42,10 +45,11 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           npx --no-install playwright install --with-deps "$ENGINE"
-      - name: Browser regression and offline reopening
+      - name: Run selected browser checks
         env:
+          BROWSER_SUITE: ${{ inputs.smoke && 'smoke' || 'full' }}
           RIFF_CI_ENDURANCE: ${{ inputs.endurance && '1' || '0' }}
-        run: bash scripts/test-browser-ci.sh "$ENGINE"
+        run: bash scripts/test-browser-ci.sh "$ENGINE" "$BROWSER_SUITE"
       - name: Retain test diagnostics
         if: ${{ failure() || (success() && inputs.endurance) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

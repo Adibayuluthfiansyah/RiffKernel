@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-engine="${1:?Usage: bash scripts/test-browser-ci.sh chromium|firefox}"
+engine="${1:?Usage: bash scripts/test-browser-ci.sh chromium|firefox [smoke|full]}"
 case "$engine" in chromium|firefox) ;; *) echo "Unsupported browser: $engine" >&2; exit 2 ;; esac
+suite="${2:-full}"
+case "$suite" in smoke|full) ;; *) echo "Unsupported browser suite: $suite" >&2; exit 2 ;; esac
 
 test -f dist/riff-dsp.wasm || { echo 'Run npm run build before browser CI.' >&2; exit 1; }
 umask 077
@@ -11,18 +13,14 @@ trap 'rm -rf "$scratch"' EXIT
 preview_port="${RIFF_CI_PREVIEW_PORT:-4173}"
 export RIFF_STUDIO_URL="http://127.0.0.1:$preview_port/"
 export RIFF_URL="${RIFF_STUDIO_URL}lab.html"
-export RIFF_COMMUNITY_URL=http://127.0.0.1:4174/
 export RIFF_TEST_RESULTS="${RIFF_TEST_RESULTS:-$PWD/test-results}"
-export RIFF_TEST_OFFLINE=1
 mkdir -p "$RIFF_TEST_RESULTS"
 
 node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port "$preview_port" --strictPort > "$RIFF_TEST_RESULTS/$engine-preview.log" 2>&1 &
-preview_pid=$!
-RIFF_COMMUNITY_FILE="$scratch/tones.json" node scripts/community.mjs > "$RIFF_TEST_RESULTS/$engine-community.log" 2>&1 &
-community_pid=$!
+server_pids=("$!")
 cleanup() {
-  kill "$preview_pid" "$community_pid" 2>/dev/null || true
-  wait "$preview_pid" "$community_pid" 2>/dev/null || true
+  kill "${server_pids[@]}" 2>/dev/null || true
+  wait "${server_pids[@]}" 2>/dev/null || true
   rm -rf "$scratch"
 }
 trap cleanup EXIT
@@ -38,8 +36,18 @@ ready() {
   echo "Server $2 failed readiness or served a different build. See logs in $RIFF_TEST_RESULTS." >&2
   return 1
 }
-ready "$preview_pid" "$RIFF_STUDIO_URL"
-ready "$community_pid" "$RIFF_COMMUNITY_URL"
+ready "${server_pids[0]}" "$RIFF_STUDIO_URL"
+if [[ "$suite" == smoke ]]; then
+  unset RIFF_COMMUNITY_URL RIFF_TEST_OFFLINE
+  RIFF_TEST_SURFACES=audio-safety npm run test:browser -- "$engine"
+  exit 0
+fi
+
+export RIFF_COMMUNITY_URL=http://127.0.0.1:4174/
+export RIFF_TEST_OFFLINE=1
+RIFF_COMMUNITY_FILE="$scratch/tones.json" node scripts/community.mjs > "$RIFF_TEST_RESULTS/$engine-community.log" 2>&1 &
+server_pids+=("$!")
+ready "${server_pids[1]}" "$RIFF_COMMUNITY_URL"
 
 status=0
 npm run test:browser -- "$engine" || status=1

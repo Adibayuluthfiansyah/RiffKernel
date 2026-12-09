@@ -25,13 +25,18 @@ jobs:
           persist-credentials: false
       - name: Install Rust
         run: rustup toolchain install 1.97.1 --profile minimal --component rustfmt --component clippy
-      - name: Format, lint, test and build
+      - name: Check Rust formatting
+        run: cargo +1.97.1 fmt --all -- --check
+      - name: Check and lint Rust workspace
         run: |
-          cargo +1.97.1 fmt --all -- --check
           cargo +1.97.1 check --workspace --locked
           cargo +1.97.1 clippy --workspace --all-targets --locked -- -D warnings
-          cargo +1.97.1 test --workspace --locked
-          cargo +1.97.1 test --workspace --release --locked
+      - name: Run Rust debug tests
+        run: cargo +1.97.1 test --workspace --locked
+      - name: Run Rust release tests
+        run: cargo +1.97.1 test --workspace --release --locked
+      - name: Build Rust release and docs
+        run: |
           cargo +1.97.1 build --workspace --release --locked
           cargo +1.97.1 doc --workspace --no-deps --locked
 
@@ -69,8 +74,10 @@ jobs:
           python3 ../../scripts/verify-distribution.py dist
 
   browser:
-    name: Production browsers
+    name: Production browser smoke
     uses: ./.github/workflows/browser.yml
+    with:
+      smoke: true
 
   required:
     name: Required quality gates

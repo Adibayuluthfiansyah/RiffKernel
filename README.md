@@ -1,6 +1,8 @@
 # RiffKernel
 
-<img src="assets/Logo%20RIFFKERNEL%20dengan%20Ikon%20Pick%20Gitar.png" alt="RiffKernel" width="300">
+<p align="center">
+  <img src="assets/banner-vector.png" alt="RiffKernel — The Core of Your Tone." width="640">
+</p>
 
 **The Core of Your Tone.**
 

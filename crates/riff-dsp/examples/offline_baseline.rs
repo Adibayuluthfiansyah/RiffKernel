@@ -1,3 +1,5 @@
+//! Measure offline DSP throughput for representative signal chains.
+
 use riff_dsp::{Chain, CutoffHz, Effect, GainDb, ProcessConfig, Stage};
 use std::{error::Error, hint::black_box, time::Instant};
 

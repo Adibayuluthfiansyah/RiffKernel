@@ -22,6 +22,7 @@ npm run lint
 npm run build
 npm test
 npx --no-install playwright install --with-deps chromium firefox
+bash scripts/test-browser-ci.sh chromium smoke
 bash scripts/test-browser-ci.sh chromium
 bash scripts/test-browser-ci.sh firefox
 ```
@@ -41,6 +42,8 @@ Responsible AI assistance is welcome. You are accountable for understanding, tes
 Contribute only material you have authority to license. Original source contributions are offered under **MIT OR Apache-2.0**. Third-party audio and branding have [separate terms](BRAND.md). Preserve upstream notices and keep secrets, personal information, and private QA material out of contributions. Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Maintainer setup on GitHub
+
+Pull requests require the Chromium production smoke test for WASM/AudioWorklet startup and audio safety. The nightly or manually triggered **Nightly qualification** workflow runs the full Chromium and Firefox suites, offline checks, 600-second endurance tests, and build reproducibility.
 
 1. After the hosted checks pass on `main` and on a trial pull request, open **Settings → Rules → Rulesets → New branch ruleset**, set it to **Active**, and target `main`. Require pull requests, resolved conversations, and the **Required quality gates** and **Locked dependency advisories** checks from GitHub Actions. Require the branch to be up to date and block force pushes and deletion. On a public repository with a working dependency graph, also require **Dependency delta review** after it has appeared on a trial PR.
 2. Keep CODEOWNERS review requests enabled. The sole maintainer reviews external patches. Leave required approvals at zero and mandatory code-owner approval off while the maintainer is the only reviewer, so founder-authored PRs can still merge through required CI. With a second eligible reviewer, require one approval and dismiss stale approvals on new pushes. Require code-owner approval only after a second eligible maintainer is listed as a code owner for the same protected paths.
