@@ -1,0 +1,378 @@
+[
+  {
+    "id": "riffkernel.gain",
+    "name": "Gain",
+    "category": "Level",
+    "description": "Raise or lower the signal before the next effect.",
+    "parameters": [
+      {
+        "key": "gain_db",
+        "label": "Gain",
+        "min": -36,
+        "max": 36,
+        "initial": 0,
+        "unit": "dB"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.high_pass",
+    "name": "High-pass",
+    "category": "Filter",
+    "description": "Reduce frequencies below the cutoff.",
+    "parameters": [
+      {
+        "key": "cutoff_hz",
+        "label": "Cutoff",
+        "min": 10,
+        "max": 20000,
+        "initial": 120,
+        "unit": "Hz"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.soft_clip",
+    "name": "Soft clip",
+    "category": "Drive",
+    "description": "Drive a smooth nonlinear curve for harmonic distortion.",
+    "parameters": [
+      {
+        "key": "drive_db",
+        "label": "Drive",
+        "min": -36,
+        "max": 36,
+        "initial": 9,
+        "unit": "dB"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.low_pass",
+    "name": "Low-pass",
+    "category": "Filter",
+    "description": "Reduce frequencies above the cutoff.",
+    "parameters": [
+      {
+        "key": "cutoff_hz",
+        "label": "Cutoff",
+        "min": 10,
+        "max": 20000,
+        "initial": 3200,
+        "unit": "Hz"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.noise_gate",
+    "name": "Noise gate",
+    "category": "Dynamics",
+    "description": "Attenuate low-level noise between notes with a smooth release.",
+    "parameters": [
+      {
+        "key": "threshold_db",
+        "label": "Threshold",
+        "min": -80,
+        "max": -20,
+        "initial": -52,
+        "unit": "dB"
+      },
+      {
+        "key": "release_ms",
+        "label": "Release",
+        "min": 30,
+        "max": 450,
+        "initial": 120,
+        "unit": "ms"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.compressor",
+    "name": "Compressor",
+    "category": "Dynamics",
+    "description": "Control peaks and sustain with envelope-based gain reduction.",
+    "parameters": [
+      {
+        "key": "threshold_db",
+        "label": "Threshold",
+        "min": -48,
+        "max": 0,
+        "initial": -22,
+        "unit": "dB"
+      },
+      {
+        "key": "ratio",
+        "label": "Ratio",
+        "min": 1,
+        "max": 12,
+        "initial": 3,
+        "unit": ":1"
+      },
+      {
+        "key": "makeup_db",
+        "label": "Makeup",
+        "min": 0,
+        "max": 18,
+        "initial": 3,
+        "unit": "dB"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.overdrive",
+    "name": "Overdrive",
+    "category": "Drive",
+    "description": "Soft saturation with a filtered low end and adjustable tone.",
+    "parameters": [
+      {
+        "key": "drive_db",
+        "label": "Drive",
+        "min": 0,
+        "max": 30,
+        "initial": 12,
+        "unit": "dB"
+      },
+      {
+        "key": "tone_hz",
+        "label": "Tone",
+        "min": 800,
+        "max": 8500,
+        "initial": 4200,
+        "unit": "Hz"
+      },
+      {
+        "key": "level_db",
+        "label": "Level",
+        "min": -24,
+        "max": 6,
+        "initial": -3,
+        "unit": "dB"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.distortion",
+    "name": "Distortion",
+    "category": "Drive",
+    "description": "Symmetric hard clipping with oversampling and post-filtering.",
+    "parameters": [
+      {
+        "key": "drive_db",
+        "label": "Drive",
+        "min": 0,
+        "max": 30,
+        "initial": 20,
+        "unit": "dB"
+      },
+      {
+        "key": "tone_hz",
+        "label": "Tone",
+        "min": 800,
+        "max": 8500,
+        "initial": 4200,
+        "unit": "Hz"
+      },
+      {
+        "key": "level_db",
+        "label": "Level",
+        "min": -24,
+        "max": 6,
+        "initial": -3,
+        "unit": "dB"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.three_band_eq",
+    "name": "Three-band EQ",
+    "category": "Filter",
+    "description": "Shape bass, midrange and treble with overlapping crossover bands.",
+    "parameters": [
+      {
+        "key": "bass_db",
+        "label": "Bass",
+        "min": -12,
+        "max": 12,
+        "initial": 0,
+        "unit": "dB"
+      },
+      {
+        "key": "mid_db",
+        "label": "Mid",
+        "min": -12,
+        "max": 12,
+        "initial": 0,
+        "unit": "dB"
+      },
+      {
+        "key": "treble_db",
+        "label": "Treble",
+        "min": -12,
+        "max": 12,
+        "initial": 0,
+        "unit": "dB"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.amp",
+    "name": "Amp head",
+    "category": "Amplifier",
+    "description": "Original filter and waveshaper amp with clean, crunch and high-gain voicings.",
+    "parameters": [
+      {
+        "key": "voice",
+        "label": "Voicing",
+        "min": 0,
+        "max": 2,
+        "initial": 0,
+        "unit": "mode"
+      },
+      {
+        "key": "gain_db",
+        "label": "Gain",
+        "min": 0,
+        "max": 24,
+        "initial": 8,
+        "unit": "dB"
+      },
+      {
+        "key": "bass_db",
+        "label": "Bass",
+        "min": -12,
+        "max": 12,
+        "initial": 0,
+        "unit": "dB"
+      },
+      {
+        "key": "mid_db",
+        "label": "Mid",
+        "min": -12,
+        "max": 12,
+        "initial": 0,
+        "unit": "dB"
+      },
+      {
+        "key": "treble_db",
+        "label": "Treble",
+        "min": -12,
+        "max": 12,
+        "initial": 0,
+        "unit": "dB"
+      },
+      {
+        "key": "master_db",
+        "label": "Master",
+        "min": -36,
+        "max": 0,
+        "initial": -10,
+        "unit": "dB"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.cabinet",
+    "name": "Speaker cabinet",
+    "category": "Cabinet",
+    "description": "Synthesized short speaker response with adjustable blend.",
+    "parameters": [
+      {
+        "key": "mix",
+        "label": "Mix",
+        "min": 0,
+        "max": 100,
+        "initial": 100,
+        "unit": "%"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.delay",
+    "name": "Delay",
+    "category": "Time",
+    "description": "Mono echo with a smoothed delay time and bounded feedback.",
+    "parameters": [
+      {
+        "key": "time_ms",
+        "label": "Time",
+        "min": 30,
+        "max": 900,
+        "initial": 330,
+        "unit": "ms"
+      },
+      {
+        "key": "feedback",
+        "label": "Feedback",
+        "min": 0,
+        "max": 80,
+        "initial": 30,
+        "unit": "%"
+      },
+      {
+        "key": "mix",
+        "label": "Mix",
+        "min": 0,
+        "max": 100,
+        "initial": 25,
+        "unit": "%"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.reverb",
+    "name": "Reverb",
+    "category": "Time",
+    "description": "Compact damped feedback reverb for depth and ambient tails.",
+    "parameters": [
+      {
+        "key": "decay",
+        "label": "Decay",
+        "min": 10,
+        "max": 90,
+        "initial": 62,
+        "unit": "%"
+      },
+      {
+        "key": "mix",
+        "label": "Mix",
+        "min": 0,
+        "max": 100,
+        "initial": 20,
+        "unit": "%"
+      }
+    ]
+  },
+  {
+    "id": "riffkernel.chorus",
+    "name": "Chorus",
+    "category": "Modulation",
+    "description": "Modulated fractional delay for a moving doubled tone.",
+    "parameters": [
+      {
+        "key": "rate_hz",
+        "label": "Rate",
+        "min": 0.1,
+        "max": 5,
+        "initial": 0.8,
+        "unit": "Hz"
+      },
+      {
+        "key": "depth_ms",
+        "label": "Depth",
+        "min": 0.5,
+        "max": 8,
+        "initial": 3,
+        "unit": "ms"
+      },
+      {
+        "key": "mix",
+        "label": "Mix",
+        "min": 0,
+        "max": 100,
+        "initial": 25,
+        "unit": "%"
+      }
+    ]
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "schema_major": 1,
+  "preset_id": "warm-blues",
+  "revision": 2,
+  "name": "Warm Blues",
+  "chain": [
+    {
+      "instance": "overdrive-1",
+      "effect": "riffkernel.overdrive",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "drive_db": 9,
+        "tone_hz": 3100,
+        "level_db": -4
+      }
+    },
+    {
+      "instance": "amp-2",
+      "effect": "riffkernel.amp",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "voice": 1,
+        "gain_db": 8,
+        "bass_db": 2,
+        "mid_db": 3,
+        "treble_db": -1,
+        "master_db": -7
+      }
+    },
+    {
+      "instance": "cabinet-3",
+      "effect": "riffkernel.cabinet",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "mix": 100
+      }
+    },
+    {
+      "instance": "reverb-4",
+      "effect": "riffkernel.reverb",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "decay": 43,
+        "mix": 10
+      }
+    },
+    {
+      "instance": "output-level",
+      "effect": "riffkernel.gain",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "gain_db": 6
+      }
+    }
+  ]
+}

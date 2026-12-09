@@ -1,0 +1,43 @@
+name: Nightly qualification
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  endurance:
+    name: Browser endurance
+    uses: ./.github/workflows/browser.yml
+    with:
+      endurance: true
+
+  reproduce:
+    name: Static build reproducibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/riff-web/package-lock.json
+      - name: Prepare toolchain and first build
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
+          npm --prefix apps/riff-web ci --ignore-scripts --no-audit --no-fund
+          npm --prefix apps/riff-web run build
+      - name: Compare rebuilt public inputs byte for byte
+        run: python3 scripts/verify-distribution.py apps/riff-web/dist --rebuild

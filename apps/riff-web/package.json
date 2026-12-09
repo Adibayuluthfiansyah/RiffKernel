@@ -1,0 +1,27 @@
+{
+  "name": "riff-web",
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "wasm": "sh scripts/build-wasm.sh",
+    "dev": "npm run wasm && vite",
+    "check": "tsc --noEmit",
+    "lint": "npm run check && node --check vite.config.mjs && node --check tests/browser.mjs && node --check tests/dsp.test.mjs && sh -n scripts/build-wasm.sh && sh -n tests/test-dsp.sh",
+    "test": "sh tests/test-dsp.sh",
+    "test:browser": "node tests/browser.mjs",
+    "build": "npm run wasm && npm run check && vite build",
+    "build:studio": "npm run wasm && npm run check && vite build --mode studio-preview",
+    "preview": "vite preview",
+    "community": "node scripts/community.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

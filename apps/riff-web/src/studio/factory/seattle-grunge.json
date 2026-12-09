@@ -1,0 +1,62 @@
+{
+  "schema_major": 1,
+  "preset_id": "seattle-grunge",
+  "revision": 2,
+  "name": "Seattle Grunge",
+  "chain": [
+    {
+      "instance": "distortion-1",
+      "effect": "riffkernel.distortion",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "drive_db": 18,
+        "tone_hz": 4300,
+        "level_db": -4
+      }
+    },
+    {
+      "instance": "amp-2",
+      "effect": "riffkernel.amp",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "voice": 0,
+        "gain_db": 11,
+        "bass_db": 3,
+        "mid_db": 2,
+        "treble_db": -2,
+        "master_db": -6
+      }
+    },
+    {
+      "instance": "cabinet-3",
+      "effect": "riffkernel.cabinet",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "mix": 90
+      }
+    },
+    {
+      "instance": "chorus-4",
+      "effect": "riffkernel.chorus",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "rate_hz": 0.55,
+        "depth_ms": 2,
+        "mix": 16
+      }
+    },
+    {
+      "instance": "output-level",
+      "effect": "riffkernel.gain",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "gain_db": -4.5
+      }
+    }
+  ]
+}

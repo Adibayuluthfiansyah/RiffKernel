@@ -1,0 +1,58 @@
+name: Browser regression
+
+on:
+  workflow_call:
+    inputs:
+      endurance:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Browser (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    defaults:
+      run:
+        working-directory: apps/riff-web
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.1
+      ENGINE: ${{ matrix.engine }}
+      # The isolated hosted runner supplies the test boundary; browser builds may lack user-namespace support.
+      RIFF_CHROMIUM_SANDBOX: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/riff-web/package-lock.json
+      - name: Build and install the locked browser revision
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npx --no-install playwright install --with-deps "$ENGINE"
+      - name: Browser regression and offline reopening
+        env:
+          RIFF_CI_ENDURANCE: ${{ inputs.endurance && '1' || '0' }}
+        run: bash scripts/test-browser-ci.sh "$ENGINE"
+      - name: Retain test diagnostics
+        if: ${{ failure() || (success() && inputs.endurance) }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-diagnostics-${{ matrix.engine }}
+          path: |
+            apps/riff-web/test-results/*.json
+            apps/riff-web/test-results/*.log
+          retention-days: 5
+          if-no-files-found: warn

@@ -1,0 +1,83 @@
+{
+  "schema_major": 1,
+  "preset_id": "ambient-clean",
+  "revision": 2,
+  "name": "Ambient Clean",
+  "chain": [
+    {
+      "instance": "compressor-1",
+      "effect": "riffkernel.compressor",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "threshold_db": -24,
+        "ratio": 2.5,
+        "makeup_db": 4
+      }
+    },
+    {
+      "instance": "amp-2",
+      "effect": "riffkernel.amp",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "voice": 0,
+        "gain_db": 8,
+        "bass_db": 1,
+        "mid_db": 0,
+        "treble_db": 0,
+        "master_db": -6
+      }
+    },
+    {
+      "instance": "cabinet-3",
+      "effect": "riffkernel.cabinet",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "mix": 100
+      }
+    },
+    {
+      "instance": "chorus-4",
+      "effect": "riffkernel.chorus",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "rate_hz": 0.4,
+        "depth_ms": 5,
+        "mix": 29
+      }
+    },
+    {
+      "instance": "delay-5",
+      "effect": "riffkernel.delay",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "time_ms": 470,
+        "feedback": 46,
+        "mix": 34
+      }
+    },
+    {
+      "instance": "reverb-6",
+      "effect": "riffkernel.reverb",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "decay": 78,
+        "mix": 40
+      }
+    },
+    {
+      "instance": "output-level",
+      "effect": "riffkernel.gain",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "gain_db": 13
+      }
+    }
+  ]
+}

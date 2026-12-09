@@ -1,0 +1,68 @@
+{
+  "schema_major": 1,
+  "preset_id": "thrash-rhythm",
+  "revision": 2,
+  "name": "Thrash Rhythm",
+  "chain": [
+    {
+      "instance": "noise_gate-1",
+      "effect": "riffkernel.noise_gate",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "threshold_db": -49,
+        "release_ms": 85
+      }
+    },
+    {
+      "instance": "high_pass-2",
+      "effect": "riffkernel.high_pass",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "cutoff_hz": 130
+      }
+    },
+    {
+      "instance": "amp-3",
+      "effect": "riffkernel.amp",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "voice": 2,
+        "gain_db": 18,
+        "bass_db": 1,
+        "mid_db": -6,
+        "treble_db": 3,
+        "master_db": -8
+      }
+    },
+    {
+      "instance": "cabinet-4",
+      "effect": "riffkernel.cabinet",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "mix": 100
+      }
+    },
+    {
+      "instance": "low_pass-5",
+      "effect": "riffkernel.low_pass",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "cutoff_hz": 7500
+      }
+    },
+    {
+      "instance": "output-level",
+      "effect": "riffkernel.gain",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "gain_db": 4
+      }
+    }
+  ]
+}

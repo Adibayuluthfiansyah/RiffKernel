@@ -1,0 +1,51 @@
+name: Supply chain
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supply-chain-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  advisory:
+    name: Locked dependency advisories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Cargo.lock advisory scan via OSV
+        run: python3 scripts/audit-cargo.py
+      - name: npm runtime audit
+        if: ${{ !cancelled() }}
+        working-directory: apps/riff-web
+        run: npm audit --package-lock-only --omit=dev --audit-level=moderate
+      - name: npm full graph audit including development tools
+        if: ${{ !cancelled() }}
+        working-directory: apps/riff-web
+        run: npm audit --package-lock-only --audit-level=moderate
+
+  dependency-review:
+    name: Dependency delta review
+    if: ${{ github.event_name == 'pull_request' && github.event.repository.visibility == 'public' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          fail-on-severity: moderate

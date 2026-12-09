@@ -1,0 +1,71 @@
+{
+  "schema_major": 1,
+  "preset_id": "british-lead",
+  "revision": 2,
+  "name": "British Lead",
+  "chain": [
+    {
+      "instance": "high_pass-1",
+      "effect": "riffkernel.high_pass",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "cutoff_hz": 160
+      }
+    },
+    {
+      "instance": "overdrive-2",
+      "effect": "riffkernel.overdrive",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "drive_db": 11,
+        "tone_hz": 5200,
+        "level_db": -3
+      }
+    },
+    {
+      "instance": "amp-3",
+      "effect": "riffkernel.amp",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "voice": 1,
+        "gain_db": 14,
+        "bass_db": -2,
+        "mid_db": 5,
+        "treble_db": 3,
+        "master_db": -8
+      }
+    },
+    {
+      "instance": "cabinet-4",
+      "effect": "riffkernel.cabinet",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "mix": 100
+      }
+    },
+    {
+      "instance": "delay-5",
+      "effect": "riffkernel.delay",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "time_ms": 270,
+        "feedback": 21,
+        "mix": 14
+      }
+    },
+    {
+      "instance": "output-level",
+      "effect": "riffkernel.gain",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "gain_db": -1
+      }
+    }
+  ]
+}

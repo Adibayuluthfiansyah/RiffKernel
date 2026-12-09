@@ -1,0 +1,36 @@
+{
+  "schema_major": 1,
+  "preset_id": "offline-demo",
+  "revision": 1,
+  "name": "Offline soft drive",
+  "chain": [
+    {
+      "instance": "trim",
+      "effect": "riffkernel.gain",
+      "version": 1,
+      "bypass": false,
+      "parameters": { "gain_db": -3 }
+    },
+    {
+      "instance": "rumble",
+      "effect": "riffkernel.high_pass",
+      "version": 1,
+      "bypass": false,
+      "parameters": { "cutoff_hz": 120 }
+    },
+    {
+      "instance": "drive",
+      "effect": "riffkernel.soft_clip",
+      "version": 1,
+      "bypass": false,
+      "parameters": { "drive_db": 9 }
+    },
+    {
+      "instance": "tone",
+      "effect": "riffkernel.low_pass",
+      "version": 1,
+      "bypass": false,
+      "parameters": { "cutoff_hz": 3200 }
+    }
+  ]
+}

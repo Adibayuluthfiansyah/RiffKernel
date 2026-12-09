@@ -1,0 +1,47 @@
+name: Hardware compatibility report
+description: Share results from the volunteer physical hardware testing initiative
+body:
+  - type: markdown
+    attributes:
+      value: Start at low output volume and follow the README monitoring guidance. Hardware testing is a community initiative. Leave out serial numbers, personal information, credentials and private recordings. Report security vulnerabilities privately via SECURITY.md.
+  - type: input
+    id: version_environment
+    attributes:
+      label: RiffKernel version, OS, browser and version
+    validations:
+      required: true
+  - type: input
+    id: guitar
+    attributes:
+      label: Guitar or pickup configuration
+  - type: input
+    id: interface
+    attributes:
+      label: Audio interface model, input mode, and sample rate
+      description: For example, instrument Hi-Z, 48 kHz.
+    validations:
+      required: true
+  - type: textarea
+    id: timing
+    attributes:
+      label: Perceived latency, dropouts, and stability
+      description: Label subjective observations separately from any measurements.
+  - type: textarea
+    id: safety
+    attributes:
+      label: Monitoring, emergency mute, and restore behavior
+    validations:
+      required: true
+  - type: textarea
+    id: jam
+    attributes:
+      label: Jam workflow and backing playback observations
+  - type: textarea
+    id: tone
+    attributes:
+      label: Subjective tone feedback
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps for any issue
+      description: Include expected and actual behavior.

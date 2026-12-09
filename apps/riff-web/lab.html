@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111316">
+    <link rel="icon" type="image/svg+xml" href="./riffkernel-favicon-v3.svg">
+    <link rel="icon" type="image/png" sizes="48x48" href="./riffkernel-favicon-48.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./riffkernel-favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./riffkernel-favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <title>Browser Audio Lab · RiffKernel</title>
+  </head>
+  <body class="lab">
+    <a class="skip-link" href="#lab-main">Skip to Audio Lab</a>
+    <header class="top">
+      <div class="lab-brand">
+        <a class="brand-home" href="./#/studio" aria-label="RiffKernel Studio">
+          <img id="brand" width="34" height="34" alt="RiffKernel">
+          <span class="brand-wordmark">
+            <strong>RIFF<span>KERNEL</span></strong>
+            <small>The Core of Your Tone</small>
+          </span>
+        </a>
+        <span class="lab-badge">Audio Lab</span>
+      </div>
+      <div class="top-right">
+        <a class="lab-back-link" href="./#/studio">Back to Studio</a>
+        <div class="status" id="monitor-state">Monitoring muted</div>
+      </div>
+    </header>
+    <main id="lab-main" tabindex="-1">
+      <div class="title">
+        <h1>Browser Audio Lab</h1>
+        <p>Test the Rust guitar effects engine with a synthetic signal, a local file, or a live input.</p>
+      </div>
+      <div class="workbench">
+        <div id="audio-panel"></div>
+        <section class="rig" aria-labelledby="rig-heading">
+          <div class="rig-heading">
+            <h2 id="rig-heading">Effect chain</h2>
+            <button id="reset" type="button">Restore starter</button>
+          </div>
+          <div class="effect">
+            <div class="effect-name"><h3>Input gain</h3><label><input id="bypass-0" type="checkbox"> Bypass gain</label></div>
+            <div class="range-label"><label for="gain">Gain</label><output id="gain-value" for="gain"></output></div>
+            <input id="gain" type="range" min="-36" max="36" step="0.5" value="-3">
+          </div>
+          <div class="effect">
+            <div class="effect-name"><h3>High-pass filter</h3><label><input id="bypass-1" type="checkbox"> Bypass high-pass</label></div>
+            <div class="range-label"><label for="highpass">Cutoff</label><output id="highpass-value" for="highpass"></output></div>
+            <input id="highpass" type="range" min="10" max="20000" step="1" value="120">
+          </div>
+          <div class="effect">
+            <div class="effect-name"><h3>Soft clip</h3><label><input id="bypass-2" type="checkbox"> Bypass soft clip</label></div>
+            <div class="range-label"><label for="drive">Drive</label><output id="drive-value" for="drive"></output></div>
+            <input id="drive" type="range" min="-36" max="36" step="0.5" value="9">
+          </div>
+          <div class="effect">
+            <div class="effect-name"><h3>Low-pass filter</h3><label><input id="bypass-3" type="checkbox"> Bypass low-pass</label></div>
+            <div class="range-label"><label for="lowpass">Cutoff</label><output id="lowpass-value" for="lowpass"></output></div>
+            <input id="lowpass" type="range" min="10" max="20000" step="1" value="3200">
+          </div>
+          <p class="note">Filter cutoff changes mute monitoring while the chain rebuilds.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="lab-footer">
+      <span>RiffKernel · Standalone Diagnostic Workbench</span>
+      <a href="./third-party-notices.txt">Third-party notices</a>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

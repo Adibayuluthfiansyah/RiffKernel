@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rust:
+    name: Rust workspace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install 1.97.1 --profile minimal --component rustfmt --component clippy
+      - name: Format, lint, test and build
+        run: |
+          cargo +1.97.1 fmt --all -- --check
+          cargo +1.97.1 check --workspace --locked
+          cargo +1.97.1 clippy --workspace --all-targets --locked -- -D warnings
+          cargo +1.97.1 test --workspace --locked
+          cargo +1.97.1 test --workspace --release --locked
+          cargo +1.97.1 build --workspace --release --locked
+          cargo +1.97.1 doc --workspace --no-deps --locked
+
+  frontend:
+    name: Frontend and WASM parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/riff-web
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/riff-web/package-lock.json
+      - name: Install locked build inputs
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal --component clippy --target wasm32-unknown-unknown
+          cargo fetch --locked
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check browser build, Worklet and native/WASM fixtures
+        env:
+          CARGO_NET_OFFLINE: 'true'
+        run: |
+          cargo clippy --locked -p riff-wasm --target wasm32-unknown-unknown -- -D warnings
+          npm run lint
+          npm run build
+          npm test
+          python3 ../../scripts/verify-distribution.py dist
+
+  browser:
+    name: Production browsers
+    uses: ./.github/workflows/browser.yml
+
+  required:
+    name: Required quality gates
+    needs: [rust, frontend, browser]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require every upstream job to pass
+        env:
+          RUST_RESULT: ${{ needs.rust.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: |
+          printf 'Rust: %s\nFrontend: %s\nBrowsers: %s\n' "$RUST_RESULT" "$FRONTEND_RESULT" "$BROWSER_RESULT"
+          test "$RUST_RESULT" = success && test "$FRONTEND_RESULT" = success && test "$BROWSER_RESULT" = success

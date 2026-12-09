@@ -1,0 +1,62 @@
+        <section class="monitor" aria-labelledby="session-heading">
+          <h2 id="session-heading">Audio session</h2>
+          <fieldset class="source">
+            <legend>Input source</legend>
+            <label id="guitar-source" hidden><input name="source" type="radio" value="guitar" disabled> Guitar demo</label>
+            <label><input name="source" type="radio" value="demo" checked> Synthetic demo</label>
+            <label><input name="source" type="radio" value="file"> Local file</label>
+            <label><input name="source" type="radio" value="live"> Live input</label>
+          </fieldset>
+          <div id="playback-controls">
+            <div id="guitar-controls" hidden>
+              <label for="guitar-clip">Demo clip</label>
+              <select id="guitar-clip">
+                <option value="chords">Clean chords</option>
+                <option value="rhythm">Picked rhythm</option>
+                <option value="lead">Lead phrase</option>
+              </select>
+              <details>
+                <summary>Demo credits</summary>
+                <small>DI excerpts from <a href="https://zenodo.org/records/14963133" target="_blank" rel="noreferrer">Guitar-TECHS</a> by Hegel Emmanuel Pedroza Villalobos, Termeh Taheri, Wallace Abreu, Ryan Corey and Iran R. Roman · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Channel-selected, trimmed, faded, level-adjusted and padded to leave room for effect tails. Converted to mono 48 kHz PCM16. <a href="https://arxiv.org/abs/2501.03720" target="_blank" rel="noreferrer">Academic paper</a> · <a href="./third-party-notices.txt">Third-party notices</a>.</small>
+              </details>
+            </div>
+            <div id="file-controls" hidden>
+              <label for="file">Audio file</label>
+              <input id="file" type="file" accept="audio/*,.wav,.flac,.mp3,.m4a,.ogg,.aiff">
+            </div>
+            <label><input id="loop" type="checkbox" checked> Loop playback</label>
+          </div>
+          <div id="live-controls" hidden>
+            <label for="device">Input device</label>
+            <select id="device"><option value="">System default</option></select>
+            <p>Connect an electric guitar through an audio interface with an instrument (Hi-Z) input. Use wired headphones to reduce feedback.</p>
+            <p>Start audio and allow input access. Play your loudest notes and adjust the interface gain so the input stays below 0 dBFS. Then enable monitoring at low volume. If the guitar sounds doubled, check the interface’s direct monitoring switch.</p>
+            <p id="capture-details" hidden></p>
+          </div>
+          <div class="actions">
+            <button id="start" type="button">Start audio</button>
+            <button id="pause" type="button" hidden>Pause</button>
+            <button id="stop" type="button" disabled>Stop</button>
+          </div>
+          <p id="status" class="notice" role="status" aria-live="polite">Checking browser audio support.</p>
+          <dl class="readouts">
+            <div><dt>Sample rate</dt><dd id="rate">—</dd></div>
+            <div><dt>Render block</dt><dd id="quantum">—</dd></div>
+          </dl>
+          <div class="meters">
+            <div id="input-trim-wrap" hidden>
+              <div class="range-label"><label for="input-trim">Input trim</label><output id="input-trim-value" for="input-trim">0 dB</output></div>
+              <input id="input-trim" type="range" min="-24" max="12" value="0" step="1">
+            </div>
+            <div><label for="input-meter">Input peak</label><span id="input-db">−∞ dBFS</span><meter id="input-meter" min="0" max="1" value="0"></meter></div>
+            <div><label for="output-meter">Processed peak</label><span id="output-db">−∞ dBFS</span><meter id="output-meter" min="0" max="1" value="0"></meter></div>
+          </div>
+          <div class="master">
+            <div class="range-label"><label for="master">Monitor level</label><output for="master" id="master-value">−24 dB</output></div>
+            <input id="master" type="range" min="-60" max="-6" value="-24" step="1">
+            <div class="actions">
+              <button id="listen" type="button" disabled>Enable monitoring</button>
+              <button id="mute" class="emergency" type="button" disabled>Mute</button>
+            </div>
+          </div>
+        </section>

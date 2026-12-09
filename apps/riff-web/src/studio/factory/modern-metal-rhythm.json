@@ -1,0 +1,79 @@
+{
+  "schema_major": 1,
+  "preset_id": "modern-metal-rhythm",
+  "revision": 2,
+  "name": "Modern Metal Rhythm",
+  "chain": [
+    {
+      "instance": "noise_gate-1",
+      "effect": "riffkernel.noise_gate",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "threshold_db": -46,
+        "release_ms": 70
+      }
+    },
+    {
+      "instance": "high_pass-2",
+      "effect": "riffkernel.high_pass",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "cutoff_hz": 135
+      }
+    },
+    {
+      "instance": "overdrive-3",
+      "effect": "riffkernel.overdrive",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "drive_db": 8,
+        "tone_hz": 5900,
+        "level_db": -3
+      }
+    },
+    {
+      "instance": "amp-4",
+      "effect": "riffkernel.amp",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "voice": 2,
+        "gain_db": 19,
+        "bass_db": -2,
+        "mid_db": 1,
+        "treble_db": 4,
+        "master_db": -9
+      }
+    },
+    {
+      "instance": "cabinet-5",
+      "effect": "riffkernel.cabinet",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "mix": 100
+      }
+    },
+    {
+      "instance": "low_pass-6",
+      "effect": "riffkernel.low_pass",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "cutoff_hz": 7100
+      }
+    },
+    {
+      "instance": "output-level",
+      "effect": "riffkernel.gain",
+      "version": 1,
+      "bypass": false,
+      "parameters": {
+        "gain_db": -1
+      }
+    }
+  ]
+}
