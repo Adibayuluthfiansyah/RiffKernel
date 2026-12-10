@@ -887,13 +887,22 @@ async function workspace({ page, click, text }) {
   await text("monitor-state", "muted");
   const track = await page.evaluateHandle(() => window.riffTestMedia);
   const context = await page.evaluateHandle(() => window.riffTestContext);
-  await page.waitForFunction((audio) => audio.currentTime > 0, track);
+  // Firefox can advance the media clock before the Web Audio output starts.
+  await page.waitForFunction(({ audio, context }) =>
+    !audio.paused && audio.currentTime > 0 && context.state === "running", { audio: track, context });
   for (const item of ["studio", "explore", "mine", "community", "jam"]) {
     await routeLink(item).click();
     await route(item);
-    assert(await page.evaluate(({ audio, context, marker }) =>
-      window.workspaceDocument === marker && window.riffTestContext === context && context.state === "running" &&
-      window.riffTestMedia === audio && !audio.paused, { audio: track, context, marker }));
+    const continuity = await page.evaluate(({ audio, context, marker }) => ({
+      sameDocument: window.workspaceDocument === marker,
+      sameContext: window.riffTestContext === context,
+      contextState: context.state,
+      sameTrack: window.riffTestMedia === audio,
+      paused: audio.paused,
+    }), { audio: track, context, marker });
+    assert.deepEqual(continuity, {
+      sameDocument: true, sameContext: true, contextState: "running", sameTrack: true, paused: false,
+    }, `Audio continuity after entering ${item}`);
     assert.equal(await page.locator("#mini-transport").isVisible(), item !== "jam");
     if (item === "community") {
       await text("tone-status", "no local community server");
