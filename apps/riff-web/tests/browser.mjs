@@ -196,7 +196,11 @@ async function studio({ page, click, text, name }) {
     await text("status", "Engine ready");
     await page.waitForFunction(() => document.querySelector("#input-meter").value > 0 &&
       document.querySelector("#output-meter").value > 0);
-    assert.equal(await page.evaluate(() => window.riffTestSourceDuration), duration);
+    const { frames, rate } = await page.evaluate(() => window.riffTestSourceBuffer);
+    const expectedFrames = duration * rate;
+    // Browser resampling can round the decoded clip length by one output frame.
+    if (rate === 48000) assert.equal(frames, expectedFrames, clip);
+    else assert(Math.abs(frames - expectedFrames) <= 1, `${clip}: expected ${expectedFrames} frames at ${rate} Hz, got ${frames}`);
     await text("monitor-state", "muted");
     await click("pause");
     await text("status", "Playback paused");
@@ -1001,7 +1005,7 @@ async function runSurface(browser, name, surface, address, test) {
       AudioBufferSourceNode.prototype.start = function (when, offset) {
         window.riffTestSourceStart = this.context.currentTime;
         window.riffTestSourceOffset = offset;
-        window.riffTestSourceDuration = this.buffer?.duration;
+        window.riffTestSourceBuffer = this.buffer && { frames: this.buffer.length, rate: this.buffer.sampleRate };
         return sourceStart.call(this, when, offset);
       };
       const OriginalWorkletNode = window.AudioWorkletNode;
