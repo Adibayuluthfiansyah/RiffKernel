@@ -70,7 +70,8 @@ async function waitForBrand(page) {
   assert.deepEqual(sizes, { "16x16": [16, 16], "32x32": [32, 32], "48x48": [48, 48], "180x180": [180, 180] });
 }
 
-async function lab({ page, click, text, name }) {
+async function lab({ page, click, text, name, markPhase }) {
+  markPhase("synthetic demo and audio controls");
   await text("monitor-state", "muted");
   assert(await page.locator("#listen").isDisabled());
   await click("start");
@@ -95,6 +96,7 @@ async function lab({ page, click, text, name }) {
   await text("status", "Filter updated");
   await text("monitor-state", "enabled");
   assert(await page.evaluate(() => window.riffTestMonitor.value > 0));
+  markPhase("context interruption and restart");
   await page.evaluate(async () => { await window.riffTestContext.suspend().catch(() => {}); });
   await text("status", "Audio was interrupted");
   await text("monitor-state", "muted");
@@ -108,6 +110,7 @@ async function lab({ page, click, text, name }) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
   await page.screenshot({ path: join(results, `${name}-narrow.png`), fullPage: true });
   await click("stop");
+  markPhase("invalid local file and looped WAV");
   await page.getByLabel("Local file").check();
   await page.locator("#file").setInputFiles({
     name: "invalid.wav", mimeType: "audio/wav", buffer: Buffer.from("invalid audio"),
@@ -128,6 +131,7 @@ async function lab({ page, click, text, name }) {
   await click("pause");
   assert(await page.evaluate(() => window.riffTestSourceOffset < 0.5), "Resume should stay within the looped WAV");
   await click("stop");
+  markPhase("mock capture errors and device loss");
   await page.getByLabel("Live input").check();
   await click("start");
   await text("status", "permission was denied");
@@ -149,6 +153,7 @@ async function lab({ page, click, text, name }) {
     ["invalid WASM", "Could not compile the WebAssembly audio engine"],
     [Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]), "rk_init"],
   ]) {
+    markPhase(`WASM fault: ${diagnostic}`);
     await page.route("**/riff-dsp.wasm", (route) => route.fulfill({ body }));
     await page.goto(url);
     await waitForBrand(page);
@@ -159,6 +164,7 @@ async function lab({ page, click, text, name }) {
     await text("monitor-state", "muted");
     await page.unroute("**/riff-dsp.wasm");
   }
+  markPhase("reload and recover with the valid module");
   await page.reload();
   await waitForBrand(page);
   await click("start");
@@ -953,10 +959,12 @@ async function community({ page, click, text, name }) {
 async function runSurface(browser, name, surface, address, test) {
   const page = await browser.newPage({ viewport: { width: 1250, height: 930 }, serviceWorkers: "block", hasTouch: surface === "factory" || surface === "drawer" });
   const diagnostics = { consoleErrors: [], failedRequests: [], cancelledRequests: [], badResponses: [], pageErrors: [], outbound: [] };
-  page.on("pageerror", (error) => diagnostics.pageErrors.push(error.message));
+  let phase = "load page";
+  const markPhase = (label) => { phase = label; };
+  page.on("pageerror", (error) => diagnostics.pageErrors.push({ phase, message: error.message, stack: error.stack }));
   page.on("console", (entry) => {
     if (entry.type() === "error") diagnostics.consoleErrors.push({
-      text: entry.text(), url: entry.location().url,
+      phase, text: entry.text(), ...entry.location(),
     });
   });
   page.on("request", (request) => {
@@ -1058,7 +1066,7 @@ async function runSurface(browser, name, surface, address, test) {
     const click = (id) => page.locator(`#${id}`).click();
     const text = (id, part) => page.waitForFunction(([key, value]) =>
       document.getElementById(key).textContent.includes(value), [id, part]);
-    const intentionalAbort = await test({ page, click, text, name });
+    const intentionalAbort = await test({ page, click, text, name, markPhase });
     // Chromium can cancel the request when the synthetic decoder error resets this playing track.
     diagnostics.failedRequests = diagnostics.failedRequests.filter((failure) => {
       if (failure.url !== intentionalAbort || failure.type !== "media" || failure.error !== "net::ERR_ABORTED") return true;
