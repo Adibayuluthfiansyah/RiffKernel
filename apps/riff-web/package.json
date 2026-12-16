@@ -20,7 +20,7 @@
     "community": "node scripts/community.mjs"
   },
   "devDependencies": {
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "typescript": "5.9.3",
     "vite": "8.3.8"
   }
