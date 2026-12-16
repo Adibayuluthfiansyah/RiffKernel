@@ -12,7 +12,7 @@ publish = false
 
 [workspace.dependencies]
 riff-dsp = { path = "crates/riff-dsp" }
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
 
 [workspace.lints.rust]
