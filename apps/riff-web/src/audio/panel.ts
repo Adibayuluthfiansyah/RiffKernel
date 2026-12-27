@@ -59,7 +59,7 @@ export function mountAudio(getStages: () => Stage[], guitarDemo = false, mixer?:
   guitarSource.hidden = !guitarDemo;
   if (guitarDemo) guitarToggle.checked = true;
 
-  function mode() { return (sourceToggles.find((item) => item.checked)?.value ?? "demo") as Input["mode"]; }
+  function mode() { return (sourceToggles.find((item) => item.checked)?.value ?? "demo") as Exclude<Input["mode"], "pluck">; }
   function say(message: string) { status.textContent = message; }
 
   function screen() {

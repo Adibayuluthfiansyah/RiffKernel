@@ -21,7 +21,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  const url = event.request.url === scope ? new URL("index.html", scope).href : event.request.url;
+  const [address] = event.request.url.split("#", 1);
+  const url = address === scope || address === scope + "?classic" ? new URL("index.html", scope).href : address;
   if (!urls.has(url)) return;
   event.respondWith(caches.open(version).then(async (cache) => await cache.match(url) ?? fetch(event.request)));
 });

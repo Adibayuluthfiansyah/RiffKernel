@@ -122,4 +122,4 @@ Submit only contributions you have the right to license. By submitting original 
 
 Copyright (c) 2026 Adibayuluthfiansyah.
 
-Original RiffKernel source code is dual-licensed under the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your option. The grant covers code the contributors are authorized to license. Third-party components and audio assets retain their respective licenses. [RiffKernel branding](BRAND.md) is governed separately.
+Original RiffKernel source code is dual-licensed under the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE), at your option. The grant covers code the contributors are authorized to license. Third-party components and audio assets retain their respective licenses. [RiffKernel branding](BRAND.md) is governed separately. See the [asset register](ASSETS.md) for artwork origins and audio credits.

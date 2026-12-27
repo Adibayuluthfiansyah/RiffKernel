@@ -230,7 +230,7 @@ export function mountTones(factory: Tone[], mixer: StudioMix, callbacks: Callbac
   function showLink(tone: Tone) {
     const copy = new URL(window.location.href);
     copy.hash = shareFragment(tone);
-    copy.search = "";
+    copy.search = copy.searchParams.has("classic") ? "?classic" : "";
     link.value = copy.href;
     byId("tone-link-wrap").hidden = false;
     link.focus();

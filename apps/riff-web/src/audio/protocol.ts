@@ -1,6 +1,8 @@
 import type { Stage } from "../wasm/engine.ts";
 
-export type Setup = { module: WebAssembly.Module; stages: Stage[] };
+export type Pluck = { type: "pluck"; index: number; freq: number; velocity: number };
+export type Strings = Pluck | { type: "guitarControls"; volume: number; tone: number } | { type: "damp" };
+export type Setup = { strings?: boolean; module: WebAssembly.Module; stages: Stage[] };
 
 export type Control = {
   gain?: number;
@@ -13,7 +15,7 @@ export type Control = {
 export type Report =
   | { type: "ready" | "ack" }
   | { type: "error"; message: string }
-  | { type: "levels"; input: number; output: number; frames: number; quantum: number };
+  | { type: "levels"; input: number; output: number; frames: number; quantum: number; wave?: Float32Array };
 
 // A replacement establishes a new index map and supersedes queued changes
 // addressed to the old rig. Acknowledgements preserve FIFO for in-flight work.

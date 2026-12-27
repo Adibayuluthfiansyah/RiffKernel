@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { MixGraph, OUTPUT_LIMIT } from "../src/audio/mix.ts";
+import { instrument } from "./instrument.mjs";
 import { measureMix } from "./mix-browser.mjs";
 import { createRequire } from "node:module";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -8,7 +9,8 @@ import { join } from "node:path";
 const require = createRequire(import.meta.url);
 const playwright = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const url = process.env.RIFF_URL || "http://127.0.0.1:5173/lab.html";
-const studioUrl = process.env.RIFF_STUDIO_URL || new URL("/", url).href;
+const instrumentUrl = process.env.RIFF_STUDIO_URL || new URL("./", url).href;
+const studioUrl = new URL("?classic", instrumentUrl).href;
 const results = process.env.RIFF_TEST_RESULTS || join(import.meta.dirname, "..", "test-results");
 await mkdir(results, { recursive: true });
 
@@ -35,7 +37,7 @@ function wav() {
 
 async function waitForBrand(page) {
   await page.waitForFunction(() => {
-    const img = document.querySelector("#brand");
+    const img = document.querySelector("#brand, body:not(.studio):not([data-starting]) .brand-home-link img");
     return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
   });
   const sizes = await page.evaluate(async () => {
@@ -43,7 +45,7 @@ async function waitForBrand(page) {
     if (!svgLink) throw Error("Missing SVG favicon link");
     const svgRes = await fetch(svgLink.href);
     if (!svgRes.ok) throw Error(`SVG favicon returned ${svgRes.status}`);
-    const logo = document.querySelector("#brand");
+    const logo = document.querySelector("#brand, body:not(.studio):not([data-starting]) .brand-home-link img");
     const logoRes = await fetch(logo.currentSrc);
     if (!logoRes.ok) throw Error("Header artwork returned " + logoRes.status);
     const signature = (source) => {
@@ -952,6 +954,11 @@ async function community({ page, click, text, name }) {
   await page.reload();
   await page.locator("#tone-results .tone-row-name").getByText(title, { exact: true }).click();
   await text("tone-credit", "Browser CI");
+  await page.goto(new URL("./#/sharing", page.url()).href);
+  await page.locator("#community-local summary").click();
+  await page.locator("#community-tones a").filter({ hasText: title }).first().click();
+  await text("shared-detail", title);
+  await text("shared-detail", "Browser CI");
   console.log(`${name}: local Community rejected malformed UTF-8 and preserved publication after reload`);
   await waitForBrand(page);
 }
@@ -1144,13 +1151,19 @@ async function offlineRevisit(browser) {
     await page.getByRole("link", { name: "Open Audio Lab" }).click();
     await page.getByRole("heading", { name: "Browser Audio Lab" }).waitFor();
     await waitForBrand(page);
+    await page.goto(instrumentUrl + "#/my-tones");
+    await page.locator("#mt-list").getByText("Offline QA", { exact: true }).waitFor();
+    await page.locator('#mt-list button:has-text("Open in Studio")').first().click();
+    await page.locator("#btn-studio-demo").click();
+    await page.waitForFunction(() => document.querySelector("#chain-level").value > 0);
+    await page.keyboard.press("Escape");
   } finally {
     await context.close();
   }
 }
 
-const surfaces = { lab: [url, lab], studio: [studioUrl, studio], jam: [studioUrl, jam], tones: [studioUrl, tones], factory: [studioUrl, factoryPopup], drawer: [studioUrl, drawer], workspace: [studioUrl, workspace] };
-if (process.env.RIFF_COMMUNITY_URL) surfaces.community = [process.env.RIFF_COMMUNITY_URL, community];
+const surfaces = { instrument: [instrumentUrl, instrument], lab: [url, lab], studio: [studioUrl, studio], jam: [studioUrl, jam], tones: [studioUrl, tones], factory: [studioUrl, factoryPopup], drawer: [studioUrl, drawer], workspace: [studioUrl, workspace] };
+if (process.env.RIFF_COMMUNITY_URL) surfaces.community = [new URL("?classic", process.env.RIFF_COMMUNITY_URL).href, community];
 const selectedSurfaces = process.env.RIFF_TEST_SURFACES?.split(",") ?? Object.keys(surfaces);
 surfaces["audio-safety"] = [studioUrl, audioSafety];
 for (const surface of selectedSurfaces) assert(Object.hasOwn(surfaces, surface), "Unknown browser test surface: " + surface);

@@ -111,12 +111,13 @@ try {
   await page.locator("#jam-file").setInputFiles(backingPath);
   await page.locator("#jam-play").click();
   await page.waitForFunction(() => window.backingTrack?.currentTime > 0.1);
-  assert.match(await page.locator("#monitor-state").textContent(), /muted/);
-  await page.locator("#audio-setup-toggle").click();
-  await page.locator("#start").click();
-  await page.locator("#listen").click();
-  await page.locator("#audio-drawer-close").click();
-  await page.waitForFunction(() => document.querySelector("#guitar-channel-meter").value > 0 && window.lastLevel);
+  await page.locator("#btn-global-audio").click();
+  await page.locator("#aud-start").click();
+  await page.waitForFunction(() => !document.querySelector("#aud-arm").disabled);
+  assert(await page.locator("#aud-mute-mon").isDisabled());
+  await page.locator("#aud-arm").click();
+  await page.locator("#drawer-audio [data-close-drawers]").click();
+  await page.waitForFunction(() => document.querySelector("#jam-g-meter").value > 0 && window.lastLevel);
 
   const monitor = page.evaluate(async (duration) => {
     const output = window.measuredOutput;
@@ -182,8 +183,9 @@ try {
   monitor.catch(() => {});
   const visited = [];
   for (const route of ["studio", "explore", "mine", "community", "jam"]) {
-    await page.locator('[data-route-link="' + route + '"]').click();
-    await page.waitForFunction((expected) => document.body.dataset.route === expected, route);
+    const link = page.locator('.global-nav [data-nav="' + route + '"]');
+    await link.click();
+    await page.locator('.global-nav [aria-current="page"][data-nav="' + route + '"]').waitFor();
     assert(await page.evaluate(() => !window.backingTrack.paused && window.measuredOutput.context.state === "running"));
     visited.push(route);
   }

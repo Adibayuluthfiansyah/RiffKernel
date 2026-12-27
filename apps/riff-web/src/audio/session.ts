@@ -1,9 +1,9 @@
 import { dbGain, rampGain } from "./mix.ts";
 import { demo } from "./demo.ts";
-import { mergeControl, type Control, type Report, type Setup } from "./protocol.ts";
+import { mergeControl, type Control, type Report, type Setup, type Strings } from "./protocol.ts";
 import type { Stage } from "../wasm/engine.ts";
 
-export type Input = { mode: "demo"; loop?: boolean } | { mode: "guitar"; url: string; loop: boolean } |
+export type Input = { mode: "pluck" } | { mode: "demo"; loop?: boolean } | { mode: "guitar"; url: string; loop: boolean } |
   { mode: "file"; file: File; loop: boolean } |
   { mode: "live"; device: string };
 export type Levels = Extract<Report, { type: "levels" }>;
@@ -15,6 +15,8 @@ export function compatible() {
 
 export type EngineAssets = { loadModule: () => Promise<WebAssembly.Module>; workletUrl: string };
 type SessionOptions = {
+  strings?: boolean;
+  keepDemoPlaying?: boolean;
   input: Input;
   stages: Stage[];
   levels: (event: Levels) => void;
@@ -97,7 +99,7 @@ export class Session {
     ]);
     if (this.closed) return;
     if (this.context.state !== "running") throw new Error("The browser did not activate the audio context.");
-    const setup: Setup = { module, stages: this.options.stages };
+    const setup: Setup = { module, stages: this.options.stages, strings: this.options.strings };
     const node = new AudioWorkletNode(this.context, "riff-processor", {
       numberOfInputs: 1,
       numberOfOutputs: 1,
@@ -151,6 +153,7 @@ export class Session {
   }
 
   private async openInput() {
+    if (this.input.mode === "pluck") return;
     if (this.input.mode === "demo") {
       this.buffer = demo(this.context);
     } else if (this.input.mode === "guitar") {
@@ -210,7 +213,7 @@ export class Session {
   }
 
   setLoop(enabled: boolean) {
-    if (this.input.mode === "live") return;
+    if (this.input.mode === "live" || this.input.mode === "pluck") return;
     this.input.loop = enabled;
     if (!this.source || !this.buffer) return;
     if (this.source.loop && !enabled) {
@@ -225,7 +228,7 @@ export class Session {
     if (!this.usable || !this.buffer || !this.worklet || this.source) return;
     const node = this.context.createBufferSource();
     node.buffer = this.buffer;
-    node.loop = this.input.mode !== "live" && (this.input.loop ?? true);
+    node.loop = this.input.mode !== "live" && this.input.mode !== "pluck" && (this.input.loop ?? true);
     node.connect(this.trim ?? this.worklet);
     node.onended = () => {
       if (this.source !== node) return;
@@ -257,9 +260,14 @@ export class Session {
     node.disconnect();
   }
 
+  strings(message: Strings) {
+    if (!this.options.strings || !this.usable || this.input.mode === "live") return;
+    if (message.type !== "pluck" || this.armed) this.worklet?.port.postMessage(message);
+  }
+
   update(control: Control) {
     if (!this.usable) return;
-    if (control.stages) this.mute();
+    if (control.stages && (!this.options.keepDemoPlaying || this.input.mode === "live")) this.mute();
     this.pending = mergeControl(this.pending, control);
     this.flush();
   }
@@ -272,6 +280,7 @@ export class Session {
   }
 
   mute() {
+    this.strings({ type: "damp" });
     this.armed = false;
     const now = this.context.currentTime;
     this.monitor.gain.cancelScheduledValues(now);
@@ -280,7 +289,7 @@ export class Session {
 
   enable() {
     if (!this.canConfigure || this.context.state !== "running" ||
-      (this.input.mode !== "live" && !this.source)) return;
+      (this.input.mode !== "live" && this.input.mode !== "pluck" && !this.source)) return;
     this.armed = true;
     this.setMaster(this.master);
   }

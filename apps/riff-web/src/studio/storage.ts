@@ -1,7 +1,7 @@
 import { decodePreset, encodePreset } from "./preset.ts";
 import { decodeTone, encodeTone, type Tone } from "../tones/portable.ts";
 
-const KEY = "riffkernel.studio.presets.v1";
+export const KEY = "riffkernel.studio.presets.v1";
 const LIMIT = 16;
 const MAX_LIBRARY = 512 * 1024;
 type Local = Pick<Storage, "getItem" | "setItem">;
@@ -48,6 +48,7 @@ function write(storage: Local, presets: Tone[]) {
   const text = JSON.stringify(presets.map((preset) => preset.credits ? encodeTone(preset) : encodePreset(preset)));
   if (text.length > MAX_LIBRARY) throw new Error("Local library is too large. Export or delete a saved preset first.");
   storage.setItem(KEY, text);
+  if (storage.getItem(KEY) !== text) throw new Error("The browser could not confirm the save.");
 }
 
 export function save(storage: Local, preset: Tone, openedLocalId?: string) {

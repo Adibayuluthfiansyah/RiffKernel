@@ -1,0 +1,366 @@
+/* RiffKernel V3 — Light-Accurate Physical Hardware Controls
+   Cast shadows & studio specular reflections stay FIXED to studio light direction;
+   ONLY the knurled rotor & pointer line rotate. */
+
+.rk-knob-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.rk-knob-dial {
+  position: relative;
+  width: var(--k-size, 64px);
+  height: var(--k-size, 64px);
+  display: grid;
+  place-items: center;
+  cursor: ns-resize;
+  outline: none;
+}
+.rk-knob-dial:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #f47721;
+  box-shadow: 0 0 0 3px rgba(244, 119, 33, 0.25);
+  pointer-events: none;
+}
+
+/* Engraved dial scale SVG behind knob (tight clearance avoids adjacent knob tick collisions) */
+.rk-knob-scale {
+  position: absolute;
+  inset: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Fixed directional studio cast shadow (NEVER rotates with knob!) */
+.rk-knob-shadow {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    var(--k-sh-x, 5px) var(--k-sh-y, 9px) 16px rgba(0, 0, 0, 0.78),
+    var(--k-sh-x2, 2px) var(--k-sh-y2, 4px) 5px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(0, 0, 0, 0.65);
+}
+
+/* Rotating knurled cylinder + cap */
+.rk-knob-rotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: transform 28ms linear;
+}
+.rk-knob-wrap.dragging .rk-knob-rotor { transition: none; }
+
+/* Fixed overhead studio specular dome (NEVER rotates — real light physics!) */
+.rk-knob-spec {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.05) 36%, transparent 62%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, transparent 45%, rgba(0, 0, 0, 0.44) 100%);
+}
+
+/* --- STYLE A: WARM BRUSHED BRASS BELL KNOB (Clean fluted bevel collar, zero zebra moire!) --- */
+.rk-knob-wrap[data-style="brass"] .rk-knob-rotor {
+  background: radial-gradient(circle at 50% 50%, #7d5b24 58%, #c99f54 78%, #543912 96%);
+  border: 1.5px solid rgba(246, 212, 142, 0.52);
+  box-shadow: inset 0 0 0 2px rgba(42, 26, 7, 0.45);
+}
+.rk-knob-wrap[data-style="brass"] .rk-knob-cap {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 20deg, #9d7635, #e6c67e, #7b5922, #d4af64, #876329, #f0d494, #9d7635);
+  box-shadow: inset 0 1px 2px rgba(255, 245, 210, 0.65), inset 0 -2px 4px rgba(34, 20, 4, 0.72), 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.rk-knob-wrap[data-style="brass"] .rk-knob-pointer {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  width: 3px;
+  height: 36%;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: #fff6e0;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.85);
+}
+
+/* --- STYLE B: CNC BEAD-BLASTED ALUMINUM ENCODER (Crisp lathed chamfer collar, zero wavy noise!) --- */
+.rk-knob-wrap[data-style="cnc"] .rk-knob-rotor {
+  background:
+    conic-gradient(from 0deg, #7f8895, #d2dae4, #5c6470, #c8d0dc, #6c7582, #dce3ec, #7f8895);
+  border: 1.5px solid rgba(232, 239, 248, 0.68);
+  box-shadow: inset 0 0 0 2px rgba(20, 24, 32, 0.35);
+}
+.rk-knob-wrap[data-style="cnc"] .rk-knob-cap {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background:
+    linear-gradient(155deg, #d7dee8 0%, #9aa3b0 52%, #727b88 100%);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.88),
+    inset 0 -2px 4px rgba(14, 18, 24, 0.62),
+    0 0 0 1px rgba(22, 26, 32, 0.75);
+}
+.rk-knob-wrap[data-style="cnc"] .rk-knob-pointer {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 3px;
+  height: 35%;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: #f47721;
+  box-shadow: 0 0 6px rgba(244, 119, 33, 0.65), inset 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+/* --- STYLE C: FORGED GUNMETAL & BRONZE KNOB (Clean dark machined collar) --- */
+.rk-knob-wrap[data-style="forged"] .rk-knob-rotor {
+  background: conic-gradient(from 30deg, #1b1d23, #4a4d57, #101216, #3d3732, #181a20, #464852, #1b1d23);
+  border: 1.5px solid rgba(208, 152, 98, 0.38);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55);
+}
+.rk-knob-wrap[data-style="forged"] .rk-knob-cap {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 40deg, #1b1d22, #3c3a39, #121317, #564231, #191b20, #3a3531, #1b1d22);
+  box-shadow:
+    inset 0 1px 2px rgba(244, 178, 120, 0.35),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.9),
+    0 0 0 1.5px rgba(176, 112, 60, 0.35);
+}
+.rk-knob-wrap[data-style="forged"] .rk-knob-pointer {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  width: 3.5px;
+  height: 38%;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffae68 0%, #f47721 100%);
+  box-shadow: 0 0 8px rgba(244, 119, 33, 0.85);
+}
+
+.rk-knob-label {
+  font: 700 var(--k-lbl-size, 0.6rem)/1 ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--k-lbl-color, rgba(242, 236, 226, 0.92));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  margin-top: 4px;
+}
+
+/* Ephemeral floating numeric callout (visible ONLY while dragging/focused, zero dashboard clutter!) */
+.rk-knob-callout {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(8, 9, 12, 0.94);
+  border: 1px solid rgba(244, 119, 33, 0.55);
+  color: #f8f4ee;
+  font: 700 0.72rem/1 ui-monospace, monospace;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 110ms ease, transform 110ms ease;
+  z-index: 30;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72);
+}
+.rk-knob-wrap.dragging .rk-knob-callout,
+.rk-knob-wrap.show-val .rk-knob-callout {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Inline double-click direct numeric input (Neural DSP workflow) */
+.rk-knob-inline-edit {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid #f47721;
+  background: #0a0b0e;
+  color: #fff;
+  font: 700 0.74rem ui-monospace, monospace;
+  text-align: center;
+  z-index: 40;
+}
+
+/* --- MECHANICAL CHROME 3PDT FOOTSWITCH --- */
+.rk-footswitch {
+  position: relative;
+  width: var(--sw-size, 64px);
+  height: var(--sw-size, 64px);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  outline: none;
+}
+.rk-footswitch:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #f47721;
+}
+.rk-sw-washer {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(from 40deg, #686e78, #d8dee8, #4b5059, #c4cbd6, #5e646e, #e5ebf4, #686e78);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.8), 0 2px 4px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+.rk-sw-hex {
+  position: absolute;
+  width: 72%;
+  height: 72%;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.78));
+}
+.rk-sw-plunger {
+  position: relative;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, #ffffff, #d5dce6 32%, #7d8694 68%, #474d57 100%);
+  box-shadow:
+    0 5px 8px rgba(0, 0, 0, 0.85),
+    0 2px 2px rgba(0, 0, 0, 0.95),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+  transition: transform 75ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 75ms ease;
+}
+.rk-footswitch:active .rk-sw-plunger,
+.rk-footswitch.pressing .rk-sw-plunger {
+  transform: translateY(3px) scale(0.95);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.92),
+    inset 0 1px 2px rgba(255, 255, 255, 0.75);
+}
+
+/* --- PHYSICAL 3-POSITION METAL BAT TOGGLE SWITCH --- */
+.rk-toggle-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.rk-toggle-btn {
+  position: relative;
+  width: 34px;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.rk-toggle-btn:focus-visible { outline: 2px solid #f47721; outline-offset: 4px; border-radius: 6px; }
+.rk-toggle-nut {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: conic-gradient(from 25deg, #626872, #dce2ec, #484d56, #cfd6e2, #626872);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+}
+.rk-toggle-bat {
+  position: absolute;
+  width: 9px;
+  height: 26px;
+  border-radius: 5px 5px 3px 3px;
+  background: linear-gradient(90deg, #545a64, #edf2f8 42%, #8e96a3 72%, #3d424b);
+  box-shadow: 2px 5px 7px rgba(0, 0, 0, 0.82);
+  transform-origin: center 78%;
+  transition: transform 130ms cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+.rk-toggle-wrap[data-pos="0"] .rk-toggle-bat { transform: translateY(-8px) rotate(-26deg); }
+.rk-toggle-wrap[data-pos="1"] .rk-toggle-bat { transform: translateY(-9px) rotate(0deg); }
+.rk-toggle-wrap[data-pos="2"] .rk-toggle-bat { transform: translateY(-8px) rotate(26deg); }
+.rk-toggle-state {
+  font: 700 0.56rem/1 ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #f4a460;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* --- FACETED JEWEL LAMP & RECESSED SLIT LED --- */
+.rk-lamp {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  pointer-events: none;
+}
+.rk-lamp[data-shape="jewel"] {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #5c626b, #cfd6e0, #3f444c, #d4dbe6, #5c626b);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.85);
+}
+.rk-lamp[data-shape="jewel"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #4e2b18, #241008 68%, #100603);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  transition: all 140ms ease;
+}
+.rk-lamp[data-shape="jewel"][data-lit="true"]::before {
+  background:
+    radial-gradient(circle at 38% 34%, #fff8dc 0%, #ffb65c 28%, #f47721 62%, #8c2c05 100%);
+  box-shadow:
+    0 0 10px 3px rgba(244, 119, 33, 0.92),
+    0 0 28px 10px rgba(244, 119, 33, 0.45),
+    0 0 56px 18px rgba(244, 119, 33, 0.18);
+}
+
+.rk-lamp[data-shape="slit"] {
+  width: 6px;
+  height: 28px;
+  border-radius: 2px;
+  background: #14171c;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.rk-lamp[data-shape="slit"][data-lit="true"] {
+  background: linear-gradient(180deg, #ffc485 0%, #f47721 50%, #ffb060 100%);
+  box-shadow:
+    0 0 10px 2px rgba(244, 119, 33, 0.95),
+    0 0 26px 8px rgba(244, 119, 33, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-knob-rotor, .rk-sw-plunger, .rk-toggle-bat, .rk-knob-callout { transition: none !important; }
+}

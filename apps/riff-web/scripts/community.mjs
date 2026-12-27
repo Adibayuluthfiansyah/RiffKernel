@@ -59,9 +59,9 @@ const types = new Map([
   [".html", "text/html; charset=utf-8"], [".js", "text/javascript; charset=utf-8"],
   [".css", "text/css; charset=utf-8"], [".wasm", "application/wasm"],
   [".wav", "audio/wav"], [".mp3", "audio/mpeg"], [".png", "image/png"],
-  [".svg", "image/svg+xml"],
+  [".svg", "image/svg+xml"], [".webp", "image/webp"],
 ]);
-const rootNotices = new Set(["third-party-notices.txt", "LICENSE-MIT.txt", "LICENSE-APACHE.txt"]);
+const rootNotices = new Set(["robots.txt", "third-party-notices.txt", "LICENSE-MIT.txt", "LICENSE-APACHE.txt"]);
 
 export function communityServer({ port = DEFAULT_PORT, dist, file }) {
   const host = `127.0.0.1:${port}`;

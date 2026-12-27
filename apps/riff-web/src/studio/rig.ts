@@ -21,7 +21,7 @@ export function duplicate(chain: Instance[], id: string) {
   const index = chain.findIndex((stage) => stage.instance === id);
   if (index < 0) return chain;
   const source = chain[index];
-  return insert(chain, { ...source, instance: crypto.randomUUID() }, index + 1);
+  return insert(chain, { ...source, ...secondary(source.extra?.slice() ?? []), instance: crypto.randomUUID() }, index + 1);
 }
 
 export function remove(chain: Instance[], id: string) {

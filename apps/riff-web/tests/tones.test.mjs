@@ -77,6 +77,8 @@ test("community HTTP routes serve only build assets and enforce request limits",
   const dist = join(root, "dist");
   mkdirSync(dist);
   writeFileSync(join(dist, "index.html"), "<title>Local Studio</title>");
+  writeFileSync(join(dist, "robots.txt"), "User-agent: *");
+  writeFileSync(join(dist, "guitar.webp"), "fixture");
   writeFileSync(join(dist, "third-party-notices.txt"), "Third-party notices");
   writeFileSync(join(dist, "LICENSE-MIT.txt"), "MIT license");
   writeFileSync(join(dist, "LICENSE-APACHE.txt"), "Apache license");
@@ -110,6 +112,7 @@ test("community HTTP routes serve only build assets and enforce request limits",
   try {
     for (const [url, expected] of [
       ["/", "<title>Local Studio</title>"],
+      ["/robots.txt", "User-agent: *"],
       ["/third-party-notices.txt", "Third-party notices"],
       ["/LICENSE-MIT.txt", "MIT license"],
       ["/LICENSE-APACHE.txt", "Apache license"],
@@ -118,6 +121,7 @@ test("community HTTP routes serve only build assets and enforce request limits",
       assert.equal(status, 200);
       assert.equal(body, expected);
     }
+    assert.equal((await request("/guitar.webp")).headers["Content-Type"], "image/webp");
     const icon = await request("/riffkernel-favicon-v3.svg");
     assert.equal(icon.status, 200);
     assert.equal(icon.headers["Content-Type"], "image/svg+xml");

@@ -30,6 +30,7 @@ const offlineShell = {
         "riffkernel-icon.svg",
         "riffkernel-icon.png",
         "apple-touch-icon.png",
+        "robots.txt",
         "third-party-notices.txt",
       ]) {
         files.push([name, await readFile(path(`./public/${name}`))]);

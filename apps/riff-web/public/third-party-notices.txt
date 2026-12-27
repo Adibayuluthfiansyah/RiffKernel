@@ -4,6 +4,11 @@ Original RiffKernel source code is offered under MIT OR Apache-2.0.
 The static distribution includes LICENSE-MIT.txt and LICENSE-APACHE.txt.
 RiffKernel branding is separate from the source code license.
 
+RiffKernel artwork
+The RK-01 guitar and the microphone scene were created with OpenAI image
+generation. The studio room, amplifier stack and cable come from local
+procedural renders. See ASSETS.md and BRAND.md in the source distribution.
+
 Guitar-TECHS: An Electric Guitar Dataset Covering Techniques, Musical
 Excerpts, Chords and Scales Using a Diverse Array of Hardware (v1)
 Hegel Emmanuel Pedroza Villalobos, Termeh Taheri, Wallace Abreu,
