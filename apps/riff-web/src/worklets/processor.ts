@@ -1,5 +1,6 @@
 import { CAPACITY, Dsp } from "../wasm/engine.ts";
-import type { Control, Report, Setup } from "../audio/protocol.ts";
+import { StringBank } from "./strings.ts";
+import type { Control, Report, Setup, Strings } from "../audio/protocol.ts";
 
 declare const sampleRate: number;
 declare function registerProcessor(name: string, processor: typeof RiffProcessor): void;
@@ -10,6 +11,9 @@ declare class AudioWorkletProcessor {
 
 class RiffProcessor extends AudioWorkletProcessor {
   private dsp?: Dsp;
+  private strings?: StringBank;
+  private wave?: Float32Array;
+  private readonly excitation = new Float32Array(CAPACITY);
   private inputPeak = 0;
   private outputPeak = 0;
   private count = 0;
@@ -21,7 +25,14 @@ class RiffProcessor extends AudioWorkletProcessor {
     try {
       this.dsp = new Dsp(processorOptions.module, sampleRate, CAPACITY);
       this.dsp.configure(processorOptions.stages);
-      this.port.onmessage = ({ data }: MessageEvent<Control>) => this.update(data);
+      if (processorOptions.strings) {
+        this.strings = new StringBank(sampleRate);
+        this.wave = new Float32Array(64);
+      }
+      this.port.onmessage = ({ data }: MessageEvent<Control | Strings>) => {
+        if ("type" in data) this.strings?.update(data);
+        else this.update(data);
+      };
       this.send({ type: "ready" });
     } catch (error) {
       this.fail(String(error));
@@ -71,20 +82,24 @@ class RiffProcessor extends AudioWorkletProcessor {
     const output = outputs[0]?.[0];
     if (!output) return true;
     const dsp = this.dsp;
-    if (!dsp || this.fault || !input) {
+    if (!dsp || this.fault || (!input && !this.strings)) {
       output.fill(0);
       return true;
     }
 
     const length = output.length;
-    if (input.length !== length || length > CAPACITY || !dsp.stable()) {
+    if ((input && input.length !== length) || length > CAPACITY || !dsp.stable()) {
       output.fill(0);
       this.fail("Audio block or DSP memory changed unexpectedly.");
       return true;
     }
 
+    if (this.strings) {
+      this.excitation.fill(0, 0, length);
+      this.strings.mix(this.excitation, length);
+    }
     for (let index = 0; index < length; index++) {
-      const sample = input[index];
+      const sample = (input?.[index] ?? 0) + this.excitation[index];
       if (Number.isFinite(sample)) {
         dsp.samples[index] = sample;
         this.inputPeak = Math.max(this.inputPeak, Math.abs(sample));
@@ -115,8 +130,11 @@ class RiffProcessor extends AudioWorkletProcessor {
     this.count += length;
     this.processed += length;
     if (this.count >= sampleRate / 12) {
+      if (this.wave) {
+        for (let i = 0; i < this.wave.length; i++) this.wave[i] = output[Math.floor(i * length / this.wave.length)];
+      }
       this.send({
-        type: "levels", input: this.inputPeak, output: this.outputPeak,
+        type: "levels", wave: this.wave, input: this.inputPeak, output: this.outputPeak,
         frames: this.processed, quantum: length,
       });
       this.count = this.inputPeak = this.outputPeak = 0;

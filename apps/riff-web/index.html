@@ -2,361 +2,795 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111316">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Play a guitar rig in your browser. Try eight tones, shape your amp and pedals, practice with backing tracks and share your settings.">
+  <style>html{background:#08090b;color:#f7f3eb}body{margin:0}body[data-starting]>*{display:none!important}body[data-starting]::before{content:"Loading RiffKernel…";position:fixed;inset:45% 0;text-align:center;font:16px system-ui}</style>
+  <title>RiffKernel · Guitar amps, pedals and practice</title>
   <link rel="icon" type="image/svg+xml" href="./riffkernel-favicon-v3.svg">
   <link rel="icon" type="image/png" sizes="48x48" href="./riffkernel-favicon-48.png">
   <link rel="icon" type="image/png" sizes="32x32" href="./riffkernel-favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="./riffkernel-favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <title>Studio · RiffKernel</title>
+  <noscript><style>body[data-starting]::before{content:"Enable JavaScript to use the guitar studio."}</style></noscript>
 </head>
-<body class="studio" data-route="studio">
-  <a class="skip-link" href="#main-content">Skip to workspace</a>
+<body data-starting>
+  <a class="skip-workspace" href="#main-content">Skip to workspace</a>
+  <header id="global-header" class="global-header">
+    <a href="#/" class="brand-home-link" data-nav="home" aria-label="RiffKernel Home">
+      <img src="./riffkernel-icon.svg" width="34" height="34" alt="">
+      <span>RiffKernel</span>
+    </a>
 
-  <header class="studio-header">
-    <div class="brand-lockup">
-      <a class="brand-home" href="#/studio" aria-label="RiffKernel Studio">
-        <img id="brand" width="34" height="34" alt="RiffKernel">
-        <span class="brand-wordmark">
-          <strong>RIFF<span>KERNEL</span></strong>
-          <small>The Core of Your Tone</small>
-        </span>
-      </a>
-      <span id="header-workspace-title" class="workspace-pill">Studio</span>
-    </div>
-
-    <nav class="primary-nav" aria-label="Workspace">
-      <a href="#/studio" data-route-link="studio" aria-current="page">Studio</a>
-      <a href="#/jam" data-route-link="jam">Jam</a>
-      <button type="button" data-route-link="explore" data-tone-view="explore" aria-controls="tone-workspace" aria-pressed="false">Explore</button>
-      <button type="button" data-route-link="mine" data-tone-view="mine" aria-controls="tone-workspace" aria-pressed="false">My Tones</button>
-      <button type="button" data-route-link="community" data-tone-view="community" aria-controls="tone-workspace" aria-pressed="false">Community</button>
+    <nav class="global-nav" aria-label="Primary navigation">
+      <a href="#/" class="gnav-link" data-nav="home" aria-current="page">Home</a>
+      <a href="#/studio" class="gnav-link" data-nav="studio">Studio</a>
+      <a href="#/explore" class="gnav-link" data-nav="explore">Explore</a>
+      <a href="#/jam" class="gnav-link" data-nav="jam">Jam</a>
+      <a href="#/my-tones" class="gnav-link" data-nav="mine">My Tones</a>
+      <a href="#/sharing" class="gnav-link" data-nav="community">Sharing</a>
     </nav>
 
-    <div class="header-utilities">
-      <button id="audio-setup-toggle" class="audio-trigger" type="button" aria-haspopup="dialog" aria-controls="audio-drawer" aria-expanded="false">
-        <span class="audio-trigger-label">Audio Setup</span>
-        <span class="status" id="monitor-state">Monitoring muted</span>
+    <div class="global-audio-bar">
+      <button type="button" id="home-pause-track" hidden aria-label="Pause Jam backing track" title="Pause Jam backing track">Jam</button>
+      <button type="button" id="btn-global-audio" class="audio-status-btn" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3v9m0 4v5M12 3v3m0 4v11m8-18v11m0 4v3M1.5 14h5m3-6h5m3 8h5"/></svg>
+        <span id="audio-pill-text">Audio Setup</span>
+        <span id="audio-live-dot" class="live-dot" aria-hidden="true"></span>
       </button>
-
-      <div class="master-safety">
-        <div class="master-safety-actions">
-          <button id="master-emergency" type="button" aria-pressed="false" aria-keyshortcuts="Escape">Emergency mute</button>
-          <button id="restore-master" type="button" hidden>Restore master output</button>
-        </div>
-        <p id="mix-status" role="status" aria-atomic="true"></p>
-      </div>
+      <button type="button" id="btn-global-mute" class="global-mute-btn" aria-pressed="false" aria-keyshortcuts="Escape" title="Emergency Mute (Esc)">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg>
+        <span id="global-mute-label">Mute</span>
+      </button>
+      <button type="button" id="btn-global-restore" hidden>Restore</button>
     </div>
   </header>
 
-  <div id="mini-transport" class="mini-transport" role="region" aria-label="Active backing track" hidden>
-    <span class="mini-transport-badge">Jam</span>
-    <span id="mini-track-name" class="mini-track-name">No track loaded</span>
-    <span id="mini-track-time" class="mini-track-time">0:00 / 0:00</span>
-    <button id="mini-play" type="button">Play track</button>
-    <a id="mini-open-jam" href="#/jam">Open Jam</a>
+  <main class="app-main" id="main-content" tabindex="-1">
+    <article id="view-landing" class="landing-view">
+      <section id="ch-hero" class="ch-hero" aria-label="Play the RK-01 electric guitar">
+        <img id="hero-guitar-img" class="ch-hero-plate" fetchpriority="high" src="/src/instrument/assets/rk01.webp" srcset="/src/instrument/assets/rk01-small.webp 1024w, /src/instrument/assets/rk01.webp 1672w" sizes="(max-width: 600px) 100vw, 100vw" alt="Original RiffKernel RK-01 matte black electric guitar with ember accent binding, dual metal humbuckers, six steel strings, and braided jack cable on a dark walnut studio bench">
+        <div class="ch-hero-vignette" aria-hidden="true"></div>
+        <div class="pickup-light" aria-hidden="true"></div>
+        <canvas id="hero-string-canvas" class="hero-string-canvas" aria-label="Interactive six-string electric guitar surface. Tap a string or use the six note buttons."></canvas>
+
+        <div class="ch-hero-top">
+          <div class="ch-hero-title">
+            <h1><span class="sr-only">One riff. Three rigs.</span><img src="/src/instrument/assets/one-riff.svg" alt="" width="513" height="216"></h1>
+            <p>Amps and pedals in your browser.<br>Tap a string or plug in your guitar.</p>
+          </div>
+        </div>
+        <div class="hero-play">
+          <div class="pluck-row">
+            <button type="button" id="btn-hero-strum" aria-label="Strum all six strings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16M14 2l-4 20"/></svg><span>Strum<span> all six</span></span></button>
+            <div id="hero-string-keys" class="string-keys" role="group" aria-label="Pluck individual guitar strings">
+              <button type="button" class="string-key-btn" data-pluck="0">E2</button>
+              <button type="button" class="string-key-btn" data-pluck="1">A2</button>
+              <button type="button" class="string-key-btn" data-pluck="2">D3</button>
+              <button type="button" class="string-key-btn" data-pluck="3">G3</button>
+              <button type="button" class="string-key-btn" data-pluck="4">B3</button>
+              <button type="button" class="string-key-btn" data-pluck="5">E4</button>
+            </div>
+          </div>
+          <div class="rig-strip">
+            <button type="button" id="btn-hero-demo" class="btn-ember">Play riff</button>
+            <div class="rig-switches" role="group" aria-label="Switch the active rig">
+              <button data-rig="crystal-clean" aria-pressed="false">Clean</button>
+              <button data-rig="warm-blues" aria-pressed="false">Crunch</button>
+              <button data-rig="modern-metal-rhythm" aria-pressed="true">Heavy</button>
+            </div>
+            <button type="button" id="btn-ch2-dry" aria-pressed="false">Listen Dry</button>
+            <div class="take">
+              <span class="panel-legend">Rig</span>
+              <span id="take-name" role="status"></span>
+              <canvas id="riff-history" aria-label="Recent guitar output levels"></canvas>
+              <span class="sr-only" id="hero-signal-readout"></span>
+            </div>
+            <a href="#/studio" data-nav="studio">Open Studio <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+      <div class="signal-spine">
+        <section class="sources" aria-label="Guitar and demo settings">
+          <div class="virtual-guitar">
+            <div>
+              <h2>No guitar handy?</h2>
+              <p>Pluck the RK-01 above or pick a recording. The knobs shape the strings you play.</p>
+            </div>
+            <div class="guitar-knobs-row">
+              <div id="land-guitar-vol"></div>
+              <div id="land-guitar-tone"></div>
+            </div>
+            <div class="pickup-actions">
+              <select id="land-demo-clip" class="v36-select" aria-label="Guitar demo clip">
+                <option value="guitar-rhythm.wav">Guitar Rhythm</option>
+                <option value="guitar-chords.wav">Guitar Chords</option>
+                <option value="guitar-lead.wav">Guitar Lead</option>
+                <option value="synthetic">Test signal</option>
+              </select>
+              <button type="button" id="btn-ch2-play" class="btn-outline">Play clip</button>
+            </div>
+          </div>
+          <div id="ch-cable" class="ch-cable">
+            <img loading="lazy" src="/src/instrument/assets/v36-jack-cable.webp" alt="">
+            <div class="ch-cable-content">
+              <h2>Plug in your guitar</h2>
+              <p>Put on headphones and choose Live guitar in Audio Setup. Monitoring starts muted.</p>
+              <button class="btn-outline" id="connect">Audio Setup</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="ch-pedals" class="chapter ch-pedals" aria-labelledby="ch4-h">
+          <div class="chapter-inner">
+            <div class="chapter-head">
+              <div class="pedal-heading">
+                <h2 id="ch4-h" tabindex="-1">Step on it.</h2>
+                <div id="pedal-nav" hidden>
+                  <button type="button" aria-label="Previous pedal" aria-controls="land-pedal-row">←</button>
+                  <button type="button" aria-label="Next pedal" aria-controls="land-pedal-row">→</button>
+                </div>
+              </div>
+              <p class="rig-tip">Tap a footswitch to turn a pedal on or off. Drag a knob to dial it in.</p>
+              <p class="dry-tip" hidden>Dry skips the pedals. <button type="button" id="pedals-hear-rig" class="hear-rig">Hear rig</button></p>
+            </div>
+
+            <div class="land-pedal-rail-wrap">
+              <ol id="land-pedal-row" class="land-pedal-row" aria-label="Interactive pedals"></ol>
+            </div>
+            <div class="land-pedal-hint">
+              <a href="#/explore" id="home-explore">Explore tones →</a>
+              <a href="#/studio?effects" class="btn-outline">All 14 effects →</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="ch-amp" class="chapter ch-amp" aria-labelledby="ch5-h">
+          <div class="chapter-inner">
+            <div class="amp-showcase-split">
+              <div class="amp-visual-frame">
+                <div id="land-amp-photo"></div>
+                <canvas id="land-3d-canvas" hidden aria-label="Interactive 3D amplifier and pedal inspection"></canvas>
+                <div id="cab-energy-halo" class="cab-energy-halo" aria-hidden="true"></div>
+                <div class="amp-frame-toolbar">
+                  <div class="cam-pills" role="group" aria-label="Amplifier view mode">
+                    <button type="button" data-ampview="photo" aria-pressed="true">Front panel</button>
+                    <button type="button" data-ampview="stack" aria-pressed="false">3D Stack</button>
+                    <button type="button" data-ampview="overdrive" aria-pressed="false">3D Overdrive</button>
+                  </div>
+                  <a href="#/studio" data-nav="studio" class="btn-outline" style="min-height:32px;font-size:0.74rem;">Open Studio</a>
+                </div>
+              </div>
+
+              <div class="amp-controls-deck">
+                <div>
+                  <h2 id="ch5-h" tabindex="-1">Push the amp.</h2>
+                  <p class="rig-tip">Turn Master down first. Then bring up Gain until the notes start to break up.</p>
+                  <p class="dry-tip" hidden>Dry skips the amp. <button type="button" id="amp-hear-rig" class="hear-rig">Hear rig</button></p>
+                  <h3 class="panel-legend" id="voice-heading">Amp channel</h3>
+                  <div class="voicing-strip" role="group" aria-labelledby="voice-heading">
+                    <button type="button" class="voicing-btn" data-voice="0" aria-pressed="false">Clean</button>
+                    <button type="button" class="voicing-btn" data-voice="1" aria-pressed="false">Crunch</button>
+                    <button type="button" class="voicing-btn" data-voice="2" aria-pressed="true">Hi-Gain</button>
+                  </div>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;" id="land-amp-knobs"></div><button id="land-add-amp" class="btn-outline" hidden>Add an amp to this rig</button>
+
+                <div class="amp-ear">
+                  <p id="voice-guide"></p>
+                  <button id="voice-demo" class="btn-ember">Play riff</button> <span id="amp-take"></span>
+                </div>
+                <div class="amp-cab-meters">
+                  <div style="display:flex;justify-content:space-between;"><span>Rig level · pre-mute</span><strong id="land-cab-db" style="color:var(--rk-accent-hi);">−∞ dBFS</strong></div>
+                  <div class="cab-bar-track"><div id="land-cab-fill" class="cab-bar-fill"></div></div>
+                  <span style="font-size:0.74rem;color:var(--rk-dim);">Adjust the speaker cabinet mix in Studio.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="ch-hood" aria-label="Signal path">
+          <div class="rail"><span>Guitar</span><i></i><span id="stage-total"></span><i></i><span>Output</span></div>
+          <div class="compare-riff"><button id="compare-dry" class="btn-ghost">Listen Dry</button><meter id="chain-level" min="0" max="1" aria-label="Guitar level after effects"></meter></div>
+          <details><summary>Under the hood</summary><p>Choose Listen Dry to hear the guitar before the pedals and amp. Press Escape to mute all audio. The effects run locally in your browser using WebAssembly and AudioWorklet.</p>
+            <canvas id="pickup-scope" class="scope-canvas" aria-label="Live guitar waveform"></canvas>
+            <div class="scope-head"><span id="scope-label">Output</span><strong id="scope-db">−∞ dBFS</strong></div>
+          </details>
+        </section>
+        <section class="practice" aria-labelledby="practice-h">
+          <div class="jam-copy"><h2 id="practice-h">Play along.</h2>
+            <p id="practice-guide">Does your riff cut through the bass and drums? Loop four bars in A minor and play along.</p>
+            <a href="#/jam" id="practice">Open Jam →</a>
+          </div>
+          <div class="tape">
+            <div class="track-head"><strong id="track-name">A minor · 120 BPM</strong><span id="track-time">0:00</span></div>
+            <div id="groove-print" aria-hidden="true"></div>
+            <div class="track-transport">
+              <button class="btn-ember" id="track-play">Play groove</button>
+              <select id="track-speed" class="v36-select" aria-label="Backing track speed"></select>
+              <label><input id="track-loop" type="checkbox" checked> Loop</label>
+            </div>
+          </div>
+        </section>
+        <section id="ch-closing" class="ch-closing" aria-labelledby="home-name">
+          <span class="eyebrow" id="closing-name">Your rig</span>
+          <h2 id="home-name"></h2>
+          <p id="edit-stage-hint">Pick any stage below to adjust it in Studio.</p>
+          <div id="land-active-chain-preview"></div>
+          <div class="keep">
+            <button id="home-save" class="btn-ember">Save to My Tones</button>
+            <a href="#/sharing" class="btn-outline">Share rig</a>
+            <a href="#/studio" data-nav="studio">Open Studio →</a>
+          </div>
+          <p>My Tones saves your rig in this browser. Share a link to play it on another device.</p>
+        </section>
+      </div>
+
+      <footer class="site-footer">
+        <div class="coda" aria-hidden="true"><i></i><img src="./riffkernel-icon.svg" width="58" height="58" alt=""><i></i></div>
+        <div class="footer-grid">
+          <div class="footer-col">
+            <a href="#/" class="brand-home-link" data-nav="home" style="margin-bottom:10px;">
+              <img src="./riffkernel-icon.svg" width="24" height="24" alt="">
+              <span>RiffKernel</span>
+            </a>
+            <p style="margin:8px 0 0;color:var(--rk-muted);font-size:0.86rem;max-width:34ch;">An open-source guitar rig for your browser.</p>
+          </div>
+          <div class="footer-col">
+            <h3>Workspaces</h3>
+            <ul>
+              <li><a href="#/" data-nav="home">Home</a></li>
+              <li><a href="#/studio" data-nav="studio">Studio</a></li>
+              <li><a href="#/explore" data-nav="explore">Explore</a></li>
+              <li><a href="#/jam" data-nav="jam">Jam</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>Your Tones</h3>
+            <ul>
+              <li><a href="#/my-tones" data-nav="mine">My Tones</a></li>
+              <li><a href="#/sharing" data-nav="community">Sharing</a></li>
+              <li><a href="#/studio" id="foot-audio-open">Audio Setup</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>Project</h3>
+            <ul>
+              <li><a href="https://github.com/adibayuluthfiansyah/riff-kernel" target="_blank" rel="noreferrer">GitHub Repository</a></li>
+              <li><a href="#/studio?effects">14-Effect Catalog</a></li>
+              <li><a href="./lab.html">Audio Lab</a></li>
+              <li><a href="./?classic">Classic Studio</a></li>
+              <li><a href="./third-party-notices.txt">Third-party notices</a></li>
+              <li><a href="https://github.com/Adibayuluthfiansyah/riff-kernel/blob/main/docs/web-architecture.md">Web architecture</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>RiffKernel · The Core of Your Tone</span>
+          <a href="https://github.com/Adibayuluthfiansyah/riff-kernel#guitar-demo-credits">Guitar-TECHS · CC BY 4.0 · Credits</a>
+        </div>
+      </footer>
+    </article>
+
+    <section id="view-studio" class="studio-view" hidden aria-label="RiffKernel Studio">
+      <div class="studio-subbar">
+        <div class="studio-sub-left">
+          <button type="button" id="btn-rig-menu" class="rig-pill-btn" aria-haspopup="dialog">
+            <span class="lbl">RIG</span>
+            <strong id="active-rig-name">Modern Metal Rhythm</strong>
+            <span id="unsaved-badge" class="unsaved-badge" hidden>Unsaved</span>
+          </button>
+          <div id="studio-mode-tabs" class="seg-tabs" role="tablist" aria-label="Studio display mode">
+            <button type="button" id="tab-rig" role="tab" aria-selected="true">Rig View</button>
+            <button type="button" id="tab-3d" role="tab" aria-selected="false">3D View</button>
+          </div>
+        </div>
+
+        <div class="studio-sub-right">
+          <button type="button" id="btn-studio-demo" class="btn-ember" style="min-height:32px;font-size:0.76rem;">Play Demo</button>
+          <button type="button" id="btn-dry" class="btn-ghost" aria-pressed="false">Listen Dry</button>
+          <button type="button" id="btn-calibrate" class="btn-ghost">Edit stage</button>
+          <button type="button" id="btn-studio-save" class="btn-outline" style="min-height:32px;font-size:0.78rem;">Save Tone</button>
+          <button type="button" id="btn-add-gear" class="btn-outline" style="min-height:32px;font-size:0.78rem;">+ Add Effect</button>
+        </div>
+      </div>
+
+      <div id="studio-rig-stage" class="studio-rig-stage">
+        <div id="amp-room-stage" class="amp-room-stage">
+          <img loading="lazy" class="amp-room-bg" src="/src/instrument/assets/v35-room-backdrop.webp" alt="">
+          <canvas id="studio-relight" class="relight-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
+          <div class="amp-room-plinth" aria-hidden="true"></div>
+
+          <div id="hero-amp-cutout-wrap" class="hero-amp-cutout-wrap">
+            <div class="amp-handle" aria-hidden="true"></div>
+            <div class="amp-shell">
+            <div class="amp-vents" aria-hidden="true"><i></i><span>RK–AMP</span><i></i></div>
+            <div id="hero-amp-bay" class="hero-amp-bay">
+              <div class="hero-amp-left">
+                <div class="hero-amp-mark"><strong>RIFFKERNEL</strong><span>MULTI-VOICE HEAD</span></div>
+                <div id="hero-amp-voicing"></div>
+              </div>
+              <div id="hero-amp-knobs" class="hero-amp-knobs"></div>
+              <div class="hero-amp-right">
+                <span id="hero-amp-led"></span>
+                <span>ACTIVE</span>
+              </div>
+            </div></div>
+            <div id="cab-weave" aria-hidden="true"><span>RK &nbsp; 2 × 12</span></div>
+          </div>
+
+          <div id="amp-stage-empty" class="amp-stage-empty" hidden>
+            <strong>No Amplifier in active signal chain</strong>
+            <p style="margin:6px 0 12px;color:var(--rk-muted);font-size:0.86rem;">Add an Amp head to mount the stack, or dial your pedals on the board below.</p>
+            <button type="button" id="btn-quick-add-amp" class="btn-ember">+ Add Amp Head</button>
+          </div>
+
+          <div class="amp-stage-actions">
+            <label id="stage-cab-mix-wrap" class="cab-mix-pill" hidden>
+              <span>2×12 Cab Mix</span>
+              <input id="stage-cab-mix" type="range" min="0" max="100" step="1" value="100">
+              <output id="stage-cab-val">100%</output>
+            </label>
+            <button type="button" id="btn-open-3d-stack" class="btn-outline" style="min-height:32px;font-size:0.74rem;">Inspect in 3D</button>
+          </div>
+        </div>
+
+        <nav id="chain-strip" class="chain-strip" aria-label="Full signal chain from Guitar to Output"></nav>
+
+        <div id="board-deck" class="v35-board-deck">
+          <div class="v35-board-inner">
+            <svg id="board-cables" class="v35-cables-svg" aria-hidden="true"></svg>
+            <ol id="pedalboard-list" class="v35-chain-list" aria-label="Pedalboard effects in signal order"></ol>
+          </div>
+        </div>
+
+        <div class="board-pan-bar">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" id="btn-pan-left" class="btn-ghost" style="min-height:26px;">‹ Scroll Left</button>
+            <button type="button" id="btn-pan-right" class="btn-ghost" style="min-height:26px;">Scroll Right ›</button>
+          </div>
+          <span>Double-click knob to enter value · Shift+Drag fine trim · Drag or Alt+←/→ reorder</span>
+          <span id="chain-count-label">0 / 16 stages</span>
+        </div>
+      </div>
+
+      <div id="studio-3d-stage" class="studio-3d-stage" hidden>
+        <canvas id="focus-3d-canvas" class="focus-3d-canvas" aria-label="Interactive 3D hardware view"></canvas>
+        <div id="focus-fallback" class="v36-fallback-box" hidden>
+          <strong id="focus-fallback-msg">2D hardware view active — audio continues uninterrupted.</strong>
+          <div id="focus-fallback-host" style="list-style:none;"></div>
+        </div>
+        <div class="focus-hud-top">
+          <div class="focus-title-box">
+            <strong id="focus-dev-name">Amp head</strong>
+            <span id="focus-dev-desc">Drag background to orbit · Drag knobs to dial · Click footswitch to bypass</span>
+          </div>
+          <div id="focus-chips" class="focus-chips"></div>
+        </div>
+        <div class="focus-hud-bottom">
+          <div class="cam-pills">
+            <button type="button" data-fcam="reset" aria-pressed="true">Studio</button>
+            <button type="button" data-fcam="front" aria-pressed="false">Faceplate</button>
+            <button type="button" data-fcam="macro" aria-pressed="false">Close-Up</button>
+            <button type="button" id="btn-fcam-stack" aria-pressed="false" hidden>Full Stack</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btn-focus-bypass" class="btn-outline">Bypass</button>
+            <button type="button" id="btn-focus-cal" class="btn-outline">Edit stage</button>
+            <button type="button" id="btn-focus-back" class="btn-ember">Back to Rig</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mobile-studio-stage" class="mobile-studio-stage">
+        <div class="mob-stage-nav">
+          <button type="button" id="mob-prev">← Prev</button>
+          <div class="mob-stage-title">
+            <strong id="mob-dev-name">Amp head</strong>
+            <span id="mob-dev-slot">Slot 1 of 6</span>
+          </div>
+          <button type="button" id="mob-next">Next →</button>
+        </div>
+        <div class="mob-mode-row"><button id="mob-edit">Edit</button><button id="mob-dry">Dry</button><button id="mob-save">Save</button>
+          <button type="button" id="mob-mode-tactile" aria-pressed="true">2D View</button>
+          <button type="button" id="mob-mode-3d" aria-pressed="false">3D View</button>
+        </div>
+        <div id="mob-chain-pills" class="mob-chain-pills" aria-label="Mobile signal chain"></div>
+        <div id="mob-device-host" class="mob-device-host"></div>
+        <p id="mob-knob-help">Drag a knob up or down. Tap Edit to type a value.</p>
+        <div id="mob-3d-wrap" class="mob-3d-wrap" hidden>
+          <div class="cam-pills"><button data-mcam="front">Faceplate</button><button data-mcam="macro">Close-up</button></div>
+          <output id="mob-inspect-value"></output>
+          <canvas id="mob-3d-canvas" class="mob-3d-canvas" aria-label="Mobile 3D hardware view"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-explore" class="ws-shell" hidden aria-labelledby="explore-h1">
+      <div class="ws-head">
+        <div>
+          <span class="eyebrow">FACTORY RIGS</span>
+          <h1 id="explore-h1">Explore Tones</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="explore-search" class="v36-input" type="search" placeholder="Search tones or style…" aria-label="Search tones">
+          <select id="explore-artist" class="v36-select" aria-label="Filter by musical inspiration">
+            <option value="">All inspirations</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="explore-toolbar">
+        <div id="explore-filters" class="explore-filters" role="tablist" aria-label="Sonic character filter"></div>
+      </div>
+
+      <div class="explore-room">
+        <ul id="explore-index" class="explore-index" aria-label="Factory tones list"></ul>
+        <div id="explore-feature" tabindex="-1" class="explore-feature-stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="view-jam" class="ws-shell" hidden aria-labelledby="jam-h1">
+      <div class="ws-head">
+        <div>
+          <span class="eyebrow">PRACTICE</span>
+          <h1 id="jam-h1">Jam</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="jam-rig-select" class="v36-select" aria-label="Switch active rig in Jam"></select>
+          <button type="button" id="jam-dry-btn" class="btn-ghost" aria-pressed="false">Listen Dry</button>
+          <button type="button" id="jam-focus-btn" class="btn-ghost" aria-pressed="false">Focus Mode</button>
+          <a href="#/studio" data-nav="studio" class="btn-outline" style="min-height:34px;font-size:0.78rem;">Edit in Studio</a>
+        </div>
+      </div>
+
+      <div class="jam-layout">
+        <div class="jam-console">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h2 id="jam-track-title" style="margin:0 0 4px;font-size:1.18rem;">No backing track loaded</h2>
+              <p id="jam-status" role="status" style="margin:0;font-size:0.84rem;color:var(--rk-muted);">Drag and drop an MP3/WAV track here, choose a file, or start the built-in 120 BPM groove. Files stay on your device.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="jam-builtin-btn" class="btn-ember">Load 120 BPM Groove</button>
+              <label class="btn-outline" style="cursor:pointer;">Choose File<input id="jam-file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" class="file-input"></label>
+            </div>
+          </div>
+
+          <div id="jam-drop" class="jam-drop-zone">
+            <canvas id="jam-wave-canvas" class="jam-wave-canvas" aria-label="Backing track waveform and A-B loop region"></canvas>
+            <input id="jam-seek" type="range" min="0" max="0" step="0.01" value="0" disabled aria-label="Track scrubber">
+            <div class="jam-times"><span id="jam-now">0:00</span><span id="jam-ab-readout" style="color:var(--rk-accent-hi);">Loop A — · B —</span><span id="jam-dur">0:00</span></div>
+          </div>
+
+          <div class="jam-transport">
+            <button type="button" id="jam-play" class="btn-ember" disabled>Play</button>
+            <button type="button" id="jam-stop" class="btn-ghost" disabled>Stop</button>
+            <button type="button" id="jam-back10" class="btn-ghost" disabled>−10s</button>
+            <button type="button" id="jam-fwd10" class="btn-ghost" disabled>+10s</button>
+            <select id="jam-speed" class="v36-select" disabled aria-label="Playback speed">
+              <option value="0.5">0.50×</option><option value="0.75">0.75×</option>
+              <option value="1" selected>1.00×</option><option value="1.25">1.25×</option>
+            </select>
+            <label style="display:inline-flex;align-items:center;gap:6px;font:600 0.74rem var(--rk-mono);"><input id="jam-repeat" type="checkbox" checked disabled> Repeat</label>
+            <button type="button" id="jam-set-a" class="btn-ghost" disabled>Set A</button>
+            <button type="button" id="jam-set-b" class="btn-ghost" disabled>Set B</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font:600 0.74rem var(--rk-mono);"><input id="jam-ab-on" type="checkbox" disabled> Loop A–B</label>
+            <button type="button" id="jam-clear-ab" class="btn-ghost" disabled>Clear A–B</button>
+            <button type="button" id="jam-remove" class="btn-ghost" disabled>Remove</button>
+          </div>
+        </div>
+
+        <div class="jam-console">
+          <h2 style="margin:0;font-size:1.02rem;">Practice Mixer</h2>
+          <div class="jam-faders">
+            <div class="fader-block">
+              <div class="fader-head"><label for="jam-g-fader">Guitar</label><output id="jam-g-db">−14 dB</output></div>
+              <input id="jam-g-fader" type="range" min="-60" max="-6" value="-14">
+              <meter aria-label="Guitar level" id="jam-g-meter" class="jam-meter" min="0" max="1" value="0"></meter>
+            </div>
+            <div class="fader-block">
+              <div class="fader-head">
+                <label for="jam-b-fader">Backing Track</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" id="jam-b-mute" class="btn-ghost" aria-pressed="false" style="min-height:24px;padding:0 8px;font-size:0.68rem;">Mute</button>
+                  <output id="jam-b-db">−14 dB</output>
+                </div>
+              </div>
+              <input id="jam-b-fader" type="range" min="-60" max="-6" value="-14">
+              <meter aria-label="Backing level" id="jam-b-meter" class="jam-meter" min="0" max="1" value="0"></meter>
+            </div>
+            <div class="fader-block">
+              <div class="fader-head"><label for="jam-m-fader">Master Out</label><output id="jam-m-db">−3 dB</output></div>
+              <input id="jam-m-fader" type="range" min="-60" max="0" value="-3">
+              <meter aria-label="Output level" id="jam-m-meter" class="jam-meter" min="0" max="1" value="0"></meter>
+            </div>
+          </div>
+        </div>
+
+        <div class="jam-active-rig-strip">
+          <div>
+            <div style="font:700 0.68rem var(--rk-mono);color:var(--rk-accent-hi);margin-bottom:4px;">ACTIVE SIGNAL CHAIN</div>
+            <div id="jam-active-chain" class="signal-flow-line" style="margin:0;"></div>
+          </div>
+          <a href="#/studio" data-nav="studio" class="btn-outline" style="min-height:34px;font-size:0.78rem;">Adjust Pedals in Studio →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-mine" class="ws-shell" hidden aria-labelledby="mine-h1">
+      <div class="ws-head">
+        <div>
+          <span class="eyebrow">SAVED IN THIS BROWSER</span>
+          <h1 id="mine-h1">My Tones</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="mt-save" class="btn-ember">Save Current Rig</button>
+          <button type="button" id="mt-new" class="btn-outline">New rig</button>
+          <button type="button" id="mt-share" class="btn-ghost">Share rig</button>
+        </div>
+      </div>
+
+      <div class="library-strip"><div><span class="eyebrow">CURRENT RIG</span><h2 id="current-name"></h2><div id="current-path"></div></div><a href="#/studio" class="btn-outline">Edit in Studio</a></div>
+      <div id="mt-share-box" class="share-link-box" hidden>
+        <div style="font:700 0.74rem var(--rk-mono);color:var(--rk-accent-hi);"><strong id="share-name"></strong><br>Settings and credits only. Recordings stay on this device.</div>
+        <div class="share-link-row">
+          <input id="mt-share-url" class="v36-input" type="text" readonly aria-label="Portable tone link URL">
+          <button type="button" id="mt-share-copy" class="btn-ember">Copy Link</button>
+          <button type="button" id="mt-share-open" class="btn-outline">Open link</button>
+        </div>
+      </div>
+
+      <div id="mt-corrupt-banner" class="honest-notice" hidden>
+        Some saved browser data could not be read. <button type="button" id="mt-repair-btn" class="btn-outline" style="margin-left:8px;min-height:30px;">Download backup &amp; review</button>
+      </div>
+
+      <input class="v36-input" type="search" id="saved-search" aria-label="Search My Tones" placeholder="Search saved tones or creators">
+      <div id="mt-list" class="tones-list"></div>
+      <div class="file-row"><span>Preset files · JSON</span>
+          <label class="btn-outline" style="cursor:pointer;">Import tone<input id="mt-import-file" type="file" accept=".json,application/json" class="file-input"></label>
+          <button type="button" id="mt-export" class="btn-outline">Export tone</button>
+      </div>
+    </section>
+
+    <section id="view-community" class="ws-shell" hidden aria-labelledby="comm-h1">
+      <div class="ws-head">
+        <div>
+          <span class="eyebrow">TONE LINKS</span>
+          <h1 id="comm-h1">Sharing</h1>
+        </div>
+        <button type="button" id="comm-share-current" class="btn-ember">Create link</button>
+      </div>
+
+      <div class="library-strip"><div><span class="eyebrow">SHARE THIS RIG</span><h2 id="share-rig-name"></h2>
+      <p>Links carry settings and credits. Your audio stays on this device. This local preview opens on this computer only.</p></div><div id="share-rig"></div></div>
+
+      <div class="share-link-box">
+        <div style="font:700 0.74rem var(--rk-mono);color:var(--rk-accent-hi);">OPEN A TONE LINK</div>
+        <div class="share-link-row">
+          <input id="comm-paste-link" class="v36-input" type="text" placeholder="Paste a RiffKernel link" aria-label="Paste portable tone link">
+          <button type="button" id="comm-open-link" class="btn-outline">Inspect Link</button>
+        </div>
+      </div>
+
+      <details id="community-local">
+        <summary>Local community catalog</summary>
+        <p id="community-status" role="status"></p>
+        <div id="community-actions" hidden>
+          <label>Creator name <input id="community-creator" class="v36-input" maxlength="80"></label>
+          <button class="btn-outline" id="publish-tone">Publish current rig to this server</button>
+        </div>
+        <div id="community-tones" class="tones-list"></div>
+      </details>
+      <details id="examples"><summary>Try a factory rig</summary><div id="comm-list" class="tones-list"></div></details>
+    </section>
+
+    <section id="view-shared" class="ws-shell" hidden aria-labelledby="shared-h1">
+      <div class="ws-head">
+        <div>
+          <span class="eyebrow">SHARED PORTABLE TONE</span>
+          <h1 id="shared-h1">Shared tone</h1>
+        </div>
+        <a href="#/studio" data-nav="studio" class="btn-ghost">Go to Studio</a>
+      </div>
+      <div id="shared-detail" class="explore-feature-stage"></div>
+    </section>
+  </main>
+
+  <div id="mini-transport" class="mini-transport" hidden role="region" aria-label="Backing track mini player">
+    <strong id="mini-track-name">120 BPM Groove</strong>
+    <span id="mini-track-time">0:00 / 0:00</span>
+    <button type="button" id="mini-play" class="btn-ember" style="min-height:28px;padding:0 10px;font-size:0.72rem;">Play</button>
+    <a href="#/jam" data-nav="jam" class="btn-ghost" style="min-height:28px;padding:0 8px;font-size:0.7rem;">Jam</a>
   </div>
 
-  <div id="audio-drawer-backdrop" class="drawer-backdrop" hidden></div>
-  <aside id="audio-drawer" class="audio-drawer" role="dialog" aria-modal="true" aria-labelledby="audio-drawer-title" hidden>
-    <div class="drawer-header">
-      <div>
-        <h2 id="audio-drawer-title">Audio Setup</h2>
-        <p class="drawer-subtitle">Input source, demo clips, levels, and monitoring safety.</p>
-      </div>
-      <button id="audio-drawer-close" type="button" aria-label="Close Audio Setup">Close</button>
+  <nav id="mob-bottom-nav" class="mob-bottom-nav" aria-label="Mobile navigation">
+    <a href="#/" data-nav="home" aria-current="page">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V19q0 2-2 2H5q-2 0-2-2Z"/><path d="M8.5 16.5h7"/></svg>
+      Home
+    </a>
+    <a href="#/studio" data-nav="studio">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="16" rx="2"/><path d="M8 5V3h8v2M2 12h20M6 8.5h.2m3.8 0h.2m7.3 0h.5M7 16.5h10"/></svg>
+      Studio
+    </a>
+    <a href="#/explore" data-nav="explore">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></svg>
+      Explore
+    </a>
+    <a href="#/jam" data-nav="jam">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 10v4M7 6v12m5-15v18m5-13v8m4.5-6v4"/></svg>
+      Jam
+    </a>
+    <a href="#/my-tones" data-nav="mine">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h5l2.5 3H19q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM8 13v2m4-4v6m4-5v3"/></svg>
+      My Tones
+    </a>
+    <a href="#/sharing" data-nav="community">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10.5 7.4-4.1M8 13.5l7.4 4.1"/></svg>
+      Sharing
+    </a>
+  </nav>
+
+  <div id="drawer-scrim" class="v36-scrim" hidden></div>
+
+  <aside id="drawer-audio" class="v36-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="aud-h">
+    <div class="drawer-head"><button class="btn-danger panic">Mute</button>
+      <h2 id="aud-h">Audio Setup</h2>
+      <button type="button" class="btn-ghost" data-close-drawers>Close</button>
     </div>
     <div class="drawer-body">
-      <div id="audio-panel"></div>
-      <div class="drawer-lab-link">
-        <p>Need low-level engine and filter diagnostics? Opening Audio Lab loads a standalone page and interrupts the active Studio session.</p>
-        <a href="./lab.html">Open Audio Lab</a>
+      <div class="step-card">
+        <h3>1. Choose your input</h3>
+        <p>No guitar plugged in? Pick a built-in Guitar Demo clip or a local WAV/MP3 file. All audio stays on your device.</p>
+        <select id="aud-source" class="v36-select" aria-label="Audio source mode">
+          <option value="guitar">Recorded guitar</option>
+          <option value="synthetic">Test signal</option>
+          <option value="file">Local audio file</option>
+          <option value="live">Guitar interface</option>
+        </select>
+
+        <div id="aud-guitar-wrap">
+          <label for="aud-clip" style="display:block;font:600 0.72rem var(--rk-mono);color:var(--rk-muted);margin-bottom:5px;">Guitar demo</label>
+          <select id="aud-clip" class="v36-select" style="width:100%;">
+            <option value="guitar-rhythm.wav">Guitar Rhythm</option>
+            <option value="guitar-chords.wav">Guitar Chords</option>
+            <option value="guitar-lead.wav">Guitar Lead</option>
+          </select>
+        </div>
+
+        <div id="aud-file-wrap" hidden>
+          <label class="btn-outline" style="cursor:pointer;width:100%;">Choose Local Audio File<input id="aud-local-file" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac" class="file-input"></label>
+          <span id="aud-file-name" style="font:600 0.72rem var(--rk-mono);color:var(--rk-muted);">No file chosen yet.</span>
+        </div>
+
+        <div id="aud-live-wrap" hidden class="honest-notice" style="font-size:0.8rem;">
+          <strong>Use headphones.</strong> Plug into the instrument input, turn down the output and turn off direct monitoring. Choose the interface before requesting access. Stop audio to change inputs.
+          <select id="aud-device" class="v36-select" aria-label="Audio input device"><option value="">Default input</option></select>
+        </div>
+
+        <label style="display:inline-flex;align-items:center;gap:8px;font:600 0.78rem var(--rk-font);">
+          <input id="aud-loop" type="checkbox" checked> Loop playback automatically
+        </label>
+      </div>
+
+      <div class="step-card">
+        <h3>2. Check your levels</h3>
+        <p id="aud-status" role="status">Start audio to check the input. You choose when to listen.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="aud-start" class="btn-ember">Start audio</button>
+          <button type="button" id="aud-pause" class="btn-outline" disabled>Pause</button>
+          <button type="button" id="aud-stop" class="btn-ghost" disabled>Stop</button>
+        </div>
+        <div class="meter-row"><span>Input</span><meter aria-label="Input level" id="m-in" min="0" max="1" value="0"></meter><span id="m-in-db">−∞ dBFS</span></div>
+        <div class="meter-row"><span>Pre-mute</span><meter aria-label="Rig level" id="m-out" min="0" max="1" value="0"></meter><span id="m-out-db">−∞ dBFS</span></div>
+        <div class="meter-row"><span>Master</span><meter aria-label="Master output" id="master-meter" min="0" max="1" value="0"></meter><span id="master-level">−∞ dBFS</span></div>
+        <div style="display:grid;gap:8px;padding-top:4px;">
+          <label style="display:grid;gap:4px;font:600 0.74rem var(--rk-mono);">
+            <span>Input Trim: <strong id="aud-trim-val" style="color:var(--rk-accent-hi);">0 dB</strong></span>
+            <input id="aud-trim" type="range" min="-24" max="12" step="1" value="0" style="accent-color:var(--rk-accent);">
+          </label>
+          <label style="display:grid;gap:4px;font:600 0.74rem var(--rk-mono);">
+            <span>Master volume: <strong id="aud-master-val" style="color:var(--rk-accent-hi);">−3 dB</strong></span>
+            <input id="aud-master" type="range" min="-60" max="0" step="1" value="-3" style="accent-color:var(--rk-accent);">
+          </label>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <h3>3. Listen through your rig</h3>
+        <p>Start with headphones at low volume. Raise input trim until the loudest notes stay below 0 dB. If you hear a delay, try a wired output. Press <strong>Esc</strong> or <strong>Mute</strong> at any time to silence output immediately.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="aud-arm" class="btn-ember" disabled>Enable Monitoring</button>
+          <button type="button" id="aud-mute-mon" class="btn-ghost" disabled>Mute Monitoring</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="aud-emerg" class="btn-danger">Emergency Mute</button>
+          <button type="button" id="aud-restore" class="btn-outline" hidden>Safe Restore (Stays Muted)</button>
+        </div>
+        <details><summary>Diagnostics</summary><div style="font:600 0.7rem var(--rk-mono);color:var(--rk-dim);"><span id="aud-rate"></span> Frames processed: <span id="aud-frames">0</span> · Block: <span id="aud-quantum">128</span></div></details>
       </div>
     </div>
   </aside>
 
-  <main id="main-content" class="studio-main" tabindex="-1">
-    <h1 class="screen-reader">RiffKernel Studio</h1>
+  <aside id="drawer-preview" class="v36-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="preview-name">
+    <div class="drawer-head"><button class="btn-danger panic">Mute</button><h2 id="preview-name"></h2><button class="btn-outline" data-close-drawers>Close</button></div>
+    <div class="drawer-body">
+      <p>Set the controls before adding this pedal. Your sound stays the same until you add it.</p>
+      <canvas id="preview-canvas" aria-label="Drag to rotate the pedal"></canvas>
+      <div id="preview-knobs"></div>
+      <button id="preview-add" class="btn-ember">Add to rig</button>
+    </div>
+  </aside>
+  <aside id="drawer-rig" class="v36-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="rig-h">
+    <div class="drawer-head"><button class="btn-danger panic">Mute</button>
+      <h2 id="rig-h">Rig &amp; Presets</h2>
+      <button type="button" class="btn-ghost" data-close-drawers>Close</button>
+    </div>
+    <div class="drawer-body">
+      <div class="step-card">
+        <h3>Current Rig</h3>
+        <small id="rig-credit"></small>
+        <input id="rig-name-input" class="v36-input" type="text" maxlength="64" aria-label="Rig name">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="rig-save" class="btn-ember">Save Tone</button>
+          <button type="button" id="rig-copy" class="btn-outline">Save as Copy</button>
+          <button type="button" id="rig-export" class="btn-outline">Export tone</button>
+          <button type="button" id="rig-share" class="btn-ghost">Share Link</button>
+          <button type="button" id="rig-clear" class="btn-danger">New rig</button>
+        </div>
+      </div>
 
-    <!-- WORKSPACE 1: STUDIO -->
-    <div id="workspace-studio" class="workspace-view" data-workspace="studio">
-      <section id="quick-start" class="quick-start" aria-label="Quick start">
-        <div class="quick-start-copy">
-          <strong>Start playing in seconds</strong>
-          <span>Try the built-in electric guitar demo or connect a USB Hi-Z interface in Audio Setup.</span>
-        </div>
-        <div class="actions quick-start-actions">
-          <button id="quick-start-demo" type="button">Open Audio Setup</button>
-          <button id="quick-start-factory" type="button">Browse Factory Tones</button>
-          <button id="quick-start-dismiss" type="button" aria-label="Dismiss quick start">Dismiss</button>
-        </div>
-      </section>
+      <div class="step-card">
+        <h3>Factory Presets</h3>
+        <div id="rig-factory-list" style="display:grid;gap:6px;"></div>
+      </div>
 
-      <section class="preset-bar" aria-label="Preset">
-        <div class="preset-identity">
-          <label for="preset-name">Preset</label>
-          <input id="preset-name" type="text" maxlength="100" spellcheck="false">
-          <span id="dirty" role="status"></span>
-          <small id="studio-credit" hidden></small>
-        </div>
-        <div class="actions preset-actions">
-          <details class="preset-menu factory-menu">
-            <summary>Factory tones</summary>
-            <div class="preset-popover">
-              <div class="factory-choice">
-                <label for="factory-preset">Factory preset</label>
-                <select id="factory-preset"></select>
-              </div>
-              <div class="factory-description" role="region" aria-label="Preset details" tabindex="0">
-                <p id="factory-character"></p>
-                <p id="factory-input"></p>
-                <p id="factory-signal"></p>
-                <p>Original RiffKernel tones inspired by genres. No artist affiliation.</p>
-              </div>
-              <button id="load-factory" type="button">Load factory</button>
-            </div>
-          </details>
-          <details class="preset-menu">
-            <summary>Local presets</summary>
-            <div class="preset-popover">
-              <label for="stored">Saved preset</label>
-              <select id="stored"></select>
-              <div class="actions">
-                <button id="load-rig" type="button">Load</button>
-                <button id="save-as" type="button">Save as copy</button>
-                <button id="duplicate-rig" type="button">Duplicate current</button>
-                <button id="delete-rig" type="button">Delete saved</button>
-                <button id="repair-library" type="button" hidden>Repair local presets</button>
-              </div>
-            </div>
-          </details>
-          <button id="new-rig" type="button">New rig</button>
-          <button id="import-rig" type="button">Import JSON</button>
-          <button id="export-rig" type="button">Export JSON</button>
-          <button id="share-rig" type="button">Share tone</button>
-          <button id="save-rig" type="button">Save locally</button>
-        </div>
-        <input id="preset-file" type="file" accept=".json,application/json" hidden>
-        <p id="preset-status" role="status"></p>
-      </section>
-
-      <section class="board-area" aria-labelledby="board-heading">
-        <div class="board-toolbar">
-          <div>
-            <h2 id="board-heading" tabindex="-1">Pedalboard</h2>
-            <p id="board-help">Drag a pedal’s name to reorder, or use Alt + ← / → on its name.</p>
-          </div>
-          <div class="actions board-toolbar-actions">
-            <button id="dry" type="button" aria-pressed="false">Listen dry</button>
-          </div>
-        </div>
-        <div class="board-deck">
-          <ol id="chain" aria-label="Effects in signal order from input to output"></ol>
-        </div>
-        <p id="board-status" class="screen-reader" role="status"></p>
-      </section>
-
-      <div class="studio-edit">
-        <section class="effect-library" aria-labelledby="library-heading">
-          <div class="section-line">
-            <h2 id="library-heading">Effect library</h2>
-            <span id="slots"></span>
-            <label class="screen-reader" for="effect-category">Filter effects by category</label>
-            <select id="effect-category"><option value="">All effects</option></select>
-          </div>
-          <div id="effect-library"></div>
-        </section>
-        <section class="inspector" aria-labelledby="inspector-heading">
-          <div class="section-line"><h2 id="inspector-heading">Inspector</h2></div>
-          <p id="inspector-empty">Select a pedal to edit its settings.</p>
-          <div id="inspector" hidden>
-            <h3 id="effect-name"></h3>
-            <p id="effect-description"></p>
-            <div class="inspector-value">
-              <label for="parameter" id="parameter-label"></label>
-              <div class="numeric">
-                <input id="parameter" type="number" required aria-describedby="parameter-range effect-description">
-                <span id="parameter-unit" aria-hidden="true"></span>
-              </div>
-              <span id="parameter-range"></span>
-            </div>
-            <div id="extra-parameters"></div>
-            <div class="actions inspector-actions">
-              <label><input id="bypass" type="checkbox"> Bypass</label>
-              <button id="default" type="button">Reset parameters</button>
-            </div>
-            <div class="actions edit-actions" aria-label="Selected pedal actions">
-              <button id="earlier" type="button">Move earlier</button>
-              <button id="later" type="button">Move later</button>
-              <button id="duplicate" type="button">Duplicate</button>
-              <button id="remove" type="button">Remove</button>
-            </div>
-          </div>
-        </section>
+      <div class="step-card">
+        <h3>Import Preset File (JSON v1)</h3>
+        <label class="btn-outline" style="cursor:pointer;width:100%;">Choose Preset JSON File<input id="rig-import-file" type="file" accept=".json,application/json" class="file-input"></label>
+        <details>
+          <summary style="cursor:pointer;font:600 0.76rem var(--rk-mono);color:var(--rk-muted);">Or paste JSON directly</summary>
+          <textarea id="rig-import-text" class="v36-input" rows="4" aria-label="Paste preset JSON" placeholder='{"schema_major":1,...}' style="width:100%;margin-top:8px;padding:8px;font-family:var(--rk-mono);font-size:0.74rem;"></textarea>
+          <button type="button" id="rig-import-btn" class="btn-outline" style="margin-top:8px;">Validate &amp; Load JSON</button>
+        </details>
       </div>
     </div>
+  </aside>
 
-    <!-- WORKSPACE 2: JAM -->
-    <div id="workspace-jam" class="workspace-view" data-workspace="jam" hidden>
-      <section class="jam-rig-strip" aria-label="Active guitar rig">
-        <div class="jam-rig-info">
-          <span class="jam-rig-label">Active tone</span>
-          <strong id="jam-active-preset">Offline soft drive</strong>
-          <span id="jam-active-chain" class="jam-active-chain"></span>
-        </div>
-        <div class="actions jam-rig-actions">
-          <label class="jam-quick-pick">
-            <span class="screen-reader">Switch factory tone</span>
-            <select id="jam-factory-select"></select>
-          </label>
-          <button id="jam-load-factory" type="button">Load tone</button>
-          <button id="jam-dry-toggle" type="button" aria-pressed="false">Listen dry</button>
-          <a class="action-link" href="#/studio">Edit in Studio</a>
-        </div>
-      </section>
-
-      <div class="jam-workspace-grid">
-        <section id="jam-player" class="jam-player" aria-labelledby="jam-heading">
-          <div class="deck-heading">
-            <div>
-              <h2 id="jam-heading" tabindex="-1">Jam</h2>
-              <p class="jam-subtitle">Play along with a local backing track, slow down passages, and loop sections.</p>
-            </div>
-            <label class="file-pick">Load backing track<input id="jam-file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg"></label>
-          </div>
-          <div id="jam-drop">
-            <div class="track-heading">
-              <h3 id="jam-name">No track loaded</h3>
-              <button id="jam-remove" type="button" disabled>Remove</button>
-            </div>
-            <div class="jam-timeline">
-              <label class="screen-reader" for="jam-seek">Backing track position</label>
-              <input id="jam-seek" type="range" min="0" max="0" value="0" step="0.01" disabled>
-              <div class="jam-timecodes"><span id="jam-now">0:00</span><span id="jam-duration">0:00</span></div>
-            </div>
-            <div class="actions jam-transport">
-              <button id="jam-play" type="button" disabled>Play track</button>
-              <button id="jam-stop" type="button" disabled>Stop track</button>
-              <button id="jam-back" type="button" aria-label="Back 10 seconds" disabled>−10s</button>
-              <button id="jam-forward" type="button" aria-label="Forward 10 seconds" disabled>+10s</button>
-              <label for="jam-speed" class="screen-reader">Playback speed</label>
-              <select id="jam-speed" disabled>
-                <option value="0.5">0.50×</option><option value="0.75">0.75×</option>
-                <option value="1" selected>1.00×</option><option value="1.25">1.25×</option>
-              </select>
-            </div>
-            <div class="actions jam-loops">
-              <label><input id="jam-repeat" type="checkbox" disabled> Repeat track</label>
-              <label><input id="jam-section" type="checkbox" disabled> A–B loop</label>
-              <button id="jam-a" type="button" disabled>Set A</button>
-              <button id="jam-b" type="button" disabled>Set B</button>
-              <button id="jam-reset" type="button" disabled>Clear</button>
-              <output id="jam-marks">A — · B —</output>
-            </div>
-          </div>
-          <p id="jam-status" role="status">Choose or drop an MP3 or WAV to play along.</p>
-        </section>
-
-        <section class="mix-panel" aria-labelledby="mix-heading">
-          <div class="mix-header">
-            <h2 id="mix-heading">Mixer</h2>
-            <p class="mix-subtitle">Balance guitar and backing track levels.</p>
-          </div>
-          <div class="mix-channels">
-            <div class="mix-channel" id="guitar-mix-channel">
-              <meter id="guitar-channel-meter" aria-label="Guitar output peak" min="0" max="1" value="0"></meter>
-              <span id="guitar-channel-level">−∞ dBFS</span>
-              <button id="jam-guitar-mute" type="button" disabled>Mute guitar</button>
-            </div>
-            <div class="mix-channel">
-              <div class="range-label"><label for="backing-gain">Backing</label><output id="backing-gain-value" for="backing-gain">−14 dB</output></div>
-              <input id="backing-gain" type="range" min="-60" max="-6" value="-14">
-              <meter id="backing-channel-meter" aria-label="Backing output peak" min="0" max="1" value="0"></meter>
-              <span id="backing-channel-level">−∞ dBFS</span>
-              <button id="backing-mute" type="button" aria-pressed="false">Mute backing</button>
-            </div>
-            <div class="mix-channel">
-              <div class="range-label"><label for="mix-gain">Master</label><output id="mix-gain-value" for="mix-gain">−3 dB</output></div>
-              <input id="mix-gain" type="range" min="-60" max="0" value="-3">
-              <meter id="mix-channel-meter" aria-label="Master output peak" min="0" max="1" value="0"></meter>
-              <span id="mix-channel-level">−∞ dBFS</span>
-            </div>
-          </div>
-        </section>
-      </div>
+  <aside id="drawer-eq" class="v36-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="eq-h">
+    <div class="drawer-head"><button class="btn-danger panic">Mute</button>
+      <h2 id="eq-h">Add Effect (14 Hardware Units)</h2>
+      <button type="button" class="btn-ghost" data-close-drawers>Close</button>
     </div>
-
-    <!-- WORKSPACES 3, 4, 5: EXPLORE / MY TONES / COMMUNITY / SHARED -->
-    <section id="tone-workspace" class="tone-workspace workspace-view" aria-labelledby="tone-heading" hidden>
-      <header class="tone-header">
-        <div>
-          <h2 id="tone-heading" tabindex="-1">Explore Tones</h2>
-          <p id="tone-intro"></p>
-        </div>
-        <div class="actions tone-header-actions">
-          <button type="button" id="tone-import" hidden>Import JSON</button>
-          <button type="button" id="tone-new" hidden>New rig</button>
-          <button type="button" id="tone-return">Back to Studio</button>
-        </div>
-      </header>
-      <p id="tone-status" role="status"></p>
-      <div id="tone-publish" class="tone-publish" hidden>
-        <label>Creator name <input id="tone-creator" maxlength="80" autocomplete="off"></label>
-        <button type="button" id="tone-publish-current">Publish current Studio tone locally</button>
-      </div>
-      <div class="tone-layout">
-        <div class="tone-browser">
-          <div class="tone-filters">
-            <label for="tone-search">Search tones</label>
-            <input id="tone-search" type="search" placeholder="Name, creator, genre or artist">
-            <label id="tone-genre-wrap">Genre <select id="tone-genre"></select></label>
-            <label id="tone-artist-wrap">Artist inspiration <select id="tone-artist"></select></label>
-          </div>
-          <ul id="tone-results" aria-label="Tones"></ul>
-        </div>
-        <article id="tone-details" class="tone-details" hidden>
-          <h3 id="tone-title" tabindex="-1"></h3>
-          <p id="tone-credit"></p>
-          <p id="tone-description"></p>
-          <div class="tone-signal-wrap">
-            <span class="tone-section-label">Signal chain</span>
-            <p id="tone-signal"></p>
-          </div>
-          <ol id="tone-ancestry" aria-label="Tone lineage"></ol>
-          <div id="tone-preview-block" class="tone-preview-block" hidden>
-            <button type="button" id="tone-preview">Play preview</button>
-            <p>Representative preview rendered through this preset from <a href="https://zenodo.org/records/14963133" rel="noreferrer" target="_blank">Guitar-TECHS</a> by Hegel Emmanuel Pedroza Villalobos, Termeh Taheri, Wallace Abreu, Ryan Corey and Iran R. Roman (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a>). Trimmed, faded, level-adjusted, processed and encoded as MP3.</p>
-          </div>
-          <div class="actions tone-actions">
-            <button type="button" id="tone-open">Open in Studio</button>
-            <button type="button" id="tone-remix">Remix in Studio</button>
-            <button type="button" id="tone-save">Save to My Tones</button>
-            <button type="button" id="tone-share">Share link</button>
-            <button type="button" id="tone-export">Export JSON</button>
-          </div>
-          <label id="tone-link-wrap" hidden>Portable link<input id="tone-link" readonly></label>
-          <div id="tone-manage" class="actions" hidden>
-            <label>Saved tone name<input id="tone-rename" maxlength="100"></label>
-            <button type="button" id="tone-rename-apply">Rename</button>
-            <button type="button" id="tone-duplicate">Duplicate</button>
-            <button type="button" id="tone-delete">Delete</button>
-          </div>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="studio-footer">
-    <div class="footer-meta">
-      <span>RiffKernel · The Core of Your Tone</span>
-      <a href="./third-party-notices.txt">Third-party notices</a>
+    <div class="drawer-body">
+      <div id="eq-cats" class="explore-filters"></div>
+      <div id="eq-grid" class="eq-grid"></div>
     </div>
-    <div class="footer-tools">
-      <a href="./lab.html">Audio Lab (Diagnostics)</a>
-    </div>
-  </footer>
+  </aside>
 
-  <script type="module" src="/src/studio/main.ts"></script>
+  <aside id="drawer-cal" class="v36-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="cal-h">
+    <div class="drawer-head"><button class="btn-danger panic">Mute</button>
+      <h2 id="cal-h">Edit stage</h2>
+      <button type="button" class="btn-ghost" data-close-drawers>Close</button>
+    </div>
+    <div id="cal-body" class="drawer-body"></div>
+  </aside>
+
+  <div id="unsaved-modal" class="v36-modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="unsaved-h" aria-describedby="unsaved-p">
+    <button class="btn-danger panic">Mute</button><h2 id="unsaved-h">Unsaved changes to your rig</h2>
+    <p id="unsaved-p">Your current rig has unsaved edits. Save a copy to My Tones before switching, discard your changes, or cancel to keep playing.</p>
+    <input id="edit-name" class="v36-input" aria-label="Tone name" hidden>
+    <div class="v36-modal-actions">
+      <button id="backup" class="btn-outline" hidden>Export Backup</button>
+      <button type="button" id="save-as-copy" class="btn-ember" hidden>Save as Copy</button><button type="button" id="unsaved-cancel" class="btn-ghost">Cancel</button>
+      <button type="button" id="unsaved-discard" class="btn-danger">Discard Changes</button>
+      <button type="button" id="unsaved-save" class="btn-ember">Save &amp; Continue</button>
+    </div>
+  </div>
+
+  <div id="v36-toast" class="v36-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/start.js"></script>
 </body>
 </html>

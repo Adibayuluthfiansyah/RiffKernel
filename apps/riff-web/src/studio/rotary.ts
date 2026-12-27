@@ -9,7 +9,10 @@ export function position(range: Range, value: number) {
 export function atPosition(range: Range, fraction: number) {
   const span = Math.max(0, Math.min(1, fraction));
   if (range.unit === "mode") return Math.round(range.min + span * (range.max - range.min));
-  if (range.unit === "Hz") return Math.round(range.min * (range.max / range.min) ** span);
+  if (range.unit === "Hz") {
+    const scale = range.min < 1 ? 10 : 1;
+    return Math.round(range.min * (range.max / range.min) ** span * scale) / scale;
+  }
   return Math.round((range.min + span * (range.max - range.min)) * 2) / 2;
 }
 
@@ -20,6 +23,10 @@ export function keyValue(range: Range, value: number, key: string, fine: boolean
   const direction = directions[key];
   if (!direction) return undefined;
   const steps = key.startsWith("Page") ? 10 : 1;
+  if (range.unit === "Hz" && range.min < 1) {
+    const delta = fine ? 0.1 : Math.max(0.1, value * 0.06);
+    return Math.max(range.min, Math.min(range.max, Math.round((value + direction * steps * delta) * 10) / 10));
+  }
   const next = range.unit === "mode" ? value + direction * steps : range.unit === "Hz"
     ? value + direction * steps * Math.max(1, Math.round(value * (fine ? 0.005 : 0.06)))
     : Math.round((value + direction * steps * (fine ? 0.1 : 0.5)) * 1000) / 1000;

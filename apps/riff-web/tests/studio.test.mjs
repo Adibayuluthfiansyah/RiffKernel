@@ -168,3 +168,24 @@ test("saving an imported preset with a matching ID keeps the original local pres
   assert.equal(renamed.id, copy.id);
   assert.deepEqual(saved(storage), [original, renamed]);
 });
+
+test("Chorus rate retains sub-hertz steps across the dial", () => {
+  const rate = { min: 0.1, max: 5, unit: "Hz" };
+  for (const value of [0.1, 0.3, 0.8, 1.5, 5]) {
+    assert.equal(atPosition(rate, position(rate, value)), value);
+  }
+  assert.equal(keyValue(rate, 0.1, "ArrowUp", true), 0.2);
+});
+
+test("a duplicate has independent secondary parameters", () => {
+  const amp = createInstance(effects.findIndex(effect => effect.id === "riffkernel.amp"));
+  const [, copy] = duplicate([amp], amp.instance);
+  const original = amp.extra[0];
+  copy.extra[0] += 1;
+  assert.equal(amp.extra[0], original);
+});
+
+test("a silent storage write failure cannot count as saved", () => {
+  const storage = { getItem: () => null, setItem() {} };
+  assert.throws(() => save(storage, newPreset()), /confirm the save/);
+});

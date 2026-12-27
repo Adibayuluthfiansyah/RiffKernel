@@ -346,7 +346,7 @@ impl Oversampled {
         let (tail, head) = self.output.split_at(self.newest);
         head.iter()
             .chain(tail)
-            .zip(self.taps)
+            .zip(&self.taps)
             .map(|(x, h)| x * h)
             .sum()
     }
